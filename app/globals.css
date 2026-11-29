@@ -194,8 +194,14 @@
   to { opacity: 1; transform: none; }
 }
 .insight-in { animation: insight-in 350ms ease-out both; }
+/* Insights bars made of plain elements (payment mix, outlet shares): grow from the left. */
+@keyframes insight-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.insight-grow { animation: insight-grow 600ms ease-out both; }
 @media (prefers-reduced-motion: reduce) {
-  .insight-in { animation: none; }
+  .insight-in, .insight-grow { animation: none; }
 }
 /* Health panel: grows and fades in (see components/dashboard/HealthTag.jsx). */
 .health-wrap {

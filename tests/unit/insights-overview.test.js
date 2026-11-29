@@ -20,6 +20,8 @@ describe('buildOverviewModel: Day', () => {
     expect(m.intake.grossCents).toBe(8000)
     expect(m.intake.change.text).toBe('▲ 11.1%') // 8 x 1000 vs 8 x 900
     expect(m.intake.count).toBe(8)
+    expect(m.intake.beforeCents).toBe(7200)
+    expect(m.intake.beforeLabel).toBe('Last Sunday')
   })
 
   it('shows hours still to come with only last week\'s bar', () => {
@@ -27,6 +29,8 @@ describe('buildOverviewModel: Day', () => {
     expect(future).toEqual(['16', '17', '18', '19', '20', '21'])
     expect(m.compare.bars.find((b) => b.key === '17')).toMatchObject({ thisCents: 0, beforeCents: 900 })
     expect(m.compare.labels).toEqual({ this: 'Today', before: 'Last Sunday' })
+    expect(m.how).toBe('How to read this: each hour today next to the same hour last Sunday.')
+    expect(m.compare.bars[0].tip).toContain('last Sunday')
   })
 
   it('sorts how customers paid, biggest first, with shares adding up to 100', () => {
