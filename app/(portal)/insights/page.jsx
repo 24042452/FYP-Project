@@ -50,7 +50,12 @@ export default async function InsightsPage({ searchParams }) {
         showOutlets={data.showOutlets}
         period={period}
         range={range}
-        actions={<DownloadMenu label="Download" query={`scope=tab&tab=${tab}&period=${period}&range=${range}`} />}
+        actions={
+          <>
+            <DownloadMenu label="Download" query={`scope=tab&tab=${tab}&period=${period}&range=${range}`} />
+            <DownloadMenu label="Full report" primary query={`scope=full&period=${period}&range=${range}`} />
+          </>
+        }
       />
 
       <SwitchFx fxKey={`${tab}|${period}|${range}|${outletId ?? 'all'}`} variant="panels" className="flex flex-col gap-5 sm:gap-6">

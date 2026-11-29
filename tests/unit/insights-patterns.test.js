@@ -49,6 +49,13 @@ describe('buildPatternsModel', () => {
     expect(m.avgSpend.bars[0]).toMatchObject({ label: 'Mon', grossCents: 250 })
   })
 
+  it('ends the monthly trend with a finished month (no empty "so far" month after it)', () => {
+    const done = buildPatternsModel({ base, rows, heat, today: '2026-11-30', span, mode: 'month' })
+    expect(done.trend.bars.some((b) => b.partial)).toBe(false)
+    expect(done.trend.note).not.toMatch(/so far/)
+    expect(buildPatternsModel({ base, rows, heat, today: '2026-11-30', span, mode: 'live' }).trend).toBe(base.trend)
+  })
+
   it('estimates this month, but not for a finished month', () => {
     expect(m.estimate).toMatchObject({ cents: 30000, label: 'Estimate, not a promise' })
     const done = buildPatternsModel({ base, rows, heat, today: '2026-11-30', span, mode: 'month' })

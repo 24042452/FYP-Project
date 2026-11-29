@@ -50,11 +50,17 @@ A 7-minute walkthrough of the MVP, then questions. One person **presents** (talk
 **Do:** scroll to **This week in numbers**.
 **Say:** "You asked for numbers. Here are the four that matter, each with its change against the same days last week, and on the right, what drove it: for Ah Hock, most of the drop came from QR payments, so the advice is simple: check the QR stand. Switch to This month and it updates."
 
-### 3b. Insights: what the numbers mean (45 s)
-**Do:** click **Insights** in the menu.
-**Say:** "Home tells you how today and this week are going. Insights shows the patterns. For Ah Hock: Fridays and Saturdays bring in about 35% more than other days, lunch from 11 to 2 brings in 40% of his sales, and 3 to 5 pm is quiet, so a tea-time deal could fill it."
-**Do:** point at the charts (sales by month, best days, busiest hours, how customers pay), then press **Last 4 weeks**.
-**Say:** "Every finding comes from his own payments, worked out the same way every time. Later, the Offers module could turn that quiet-hour tip into a real promotion."
+### 3b. Insights: the whole business, in four tabs (75 s)
+**Do:** switch the login to **Tan & Sons** (3 outlets) if not already, and click **Insights** in the menu.
+**Say:** "Insights opens on the Overview: money in today, how customers paid, and today against the same day last week, hour by hour. Every chart says what it shows."
+**Do:** press **Week**, then **Month** on "Compared with before". Point at the three figures and the **Suggestions**.
+**Say:** "The same page answers 'how is this week going' and 'how is this month going'. The suggestions are worked out from the sales, each with a link to act on it."
+**Do:** open **Sales patterns** and tap a dark square on the heat map; point at the dashed estimate bar.
+**Say:** "When the business is busy, by weekday and hour, and where this month is heading. It is an estimate, and it says so."
+**Do:** open **Outlets**, then **Payments**.
+**Say:** "Month-end: each outlet's sales, change and failed payments side by side, and how customers pay, what the failures were and what the fees cost."
+**Do:** press **Full report → PDF**.
+**Say:** "Every tab downloads as PDF or Excel, and the full report is also on the Reports page for each month."
 
 ### 4. Check-up: the portal does the checking (75 s)
 **Do:** click **Check-up** in the menu. Choose **October 2026**, press **Run check-up** (or "Check again").

@@ -45,6 +45,12 @@ export default async function ReportsPage() {
                   <a className={linkBtn} href={`/api/export/transactions?from=${from}&to=${to}&format=xlsx`}>
                     Payments (Excel)
                   </a>
+                  <a className={linkBtn} href={`/api/export/insights?scope=full&month=${m}&format=pdf`}>
+                    Insights report (PDF)
+                  </a>
+                  <a className={linkBtn} href={`/api/export/insights?scope=full&month=${m}&format=xlsx`}>
+                    Insights report (Excel)
+                  </a>
                   {runId ? (
                     <>
                       <a className={linkBtn} href={`/api/export/recon?run=${runId}&format=xlsx`}>

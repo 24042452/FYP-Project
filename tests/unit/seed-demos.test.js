@@ -12,7 +12,9 @@ describe('seed demos', () => {
 import { generateDataset } from '../../lib/synthetic/generate.js'
 import { planPromotionsAndOffer } from '../../scripts/seed.mjs'
 
-describe('seed promotions and offer', () => {
+// Each test builds whole synthetic datasets (seven months of payments per business), which takes a few seconds
+// on its own and longer when the rest of the suite runs alongside, so these get more than the 5 s default.
+describe('seed promotions and offer', { timeout: 30_000 }, () => {
   const today = '2026-11-24'
   const plan = (demo) => {
     const data = generateDataset({ profile: demo.profile, seed: demo.seed, start: '2026-05-01', end: today, today, outlets: demo.outlets })

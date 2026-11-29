@@ -81,3 +81,37 @@ describe('Overview "how" line', () => {
     expect(sec.charts[1].how).toMatch(/^Each hour today/)
   })
 })
+
+describe('full report', () => {
+  const pat = { findings: [], heat: { hours: [12], cells: [] }, trend: { say: '', bars: [] }, estimate: null, avgSpend: { say: '', bars: [] }, days: { say: '', bars: [] }, hours: { say: '', bars: [] } }
+  const pay = { mix: [], say: '', overTime: { weeks: [], series: [] }, avgSpend: [], failed: { rate: 0, count: 0, byChannel: [], reasons: [] }, fees: [], refunds: { count: 0, cents: 0, change: { text: 'No change' } } }
+  const all = { ...loaded, tab: 'all', patterns: pat, payments: pay }
+
+  it('groups every tab\'s sheets in order, starting each name with the tab', async () => {
+    const wb = new ExcelJS.Workbook()
+    await wb.xlsx.load(await buildInsightsWorkbook(all, { tabs: ['overview', 'patterns', 'payments', 'outlets'], header }))
+    const names = wb.worksheets.map((w) => w.name)
+    expect(names[0]).toBe('About this file')
+    expect(names[1]).toBe('Overview - Money in today')
+    expect(names.findIndex((n) => n.startsWith('Sales patterns'))).toBeGreaterThan(names.findIndex((n) => n.startsWith('Overview')))
+    expect(names.some((n) => n.startsWith('Payments'))).toBe(true)
+    expect(names.some((n) => n.startsWith('Outlets'))).toBe(false) // no outlets model loaded
+    expect(new Set(names.map((n) => n.toLowerCase())).size).toBe(names.length)
+    expect(names.every((n) => n.length <= 31)).toBe(true)
+  })
+
+  it('shows "The month at a glance" instead of today for a finished month', async () => {
+    const monthOverview = buildOverviewModel({ mode: 'month', month: '2026-10', period: 'month', todayHours: [], beforeHours: [], todayRows: [], currRows: [row('2026-10-05', 'card', 1000)], prevRows: [], prevFullRows: [] })
+    const wb = new ExcelJS.Workbook()
+    await wb.xlsx.load(await buildInsightsWorkbook({ ...all, month: '2026-10', overview: monthOverview }, { tabs: ['overview', 'patterns'], header }))
+    const names = wb.worksheets.map((w) => w.name)
+    expect(names).toContain('Overview - Month at a glance')
+    expect(names.some((n) => n.includes('Money in today'))).toBe(false)
+  })
+
+  it('renders a full PDF with a cover and a summary', async () => {
+    const pdf = await renderInsightsPdf(all, { tabs: ['overview', 'patterns', 'payments'], header, full: true })
+    expect(pdf.subarray(0, 4).toString()).toBe('%PDF')
+    expect(pdf.length).toBeGreaterThan(3000)
+  })
+})

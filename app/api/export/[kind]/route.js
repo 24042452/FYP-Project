@@ -6,7 +6,7 @@ import { listRefunds } from '@/lib/data/refunds'
 import { refundsRange } from '@/lib/disputes/view'
 import { buildReconWorkbook, buildRefundsWorkbook, buildTransactionsWorkbook } from '@/lib/export/xlsx'
 import { renderReconPdf } from '@/lib/export/pdf'
-import { addDays, sgtDate } from '@/lib/dates'
+import { addDays, addMonths, monthStart, sgtDate } from '@/lib/dates'
 import { isValidDate } from '@/lib/transactions/params'
 import { redirect } from 'next/navigation'
 import { getSelectedOutlet } from '@/lib/outlets/server'
@@ -22,6 +22,8 @@ export const runtime = 'nodejs'
 
 const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 const MAX_DAYS = 93
+/** The first month with data (as on the Reports page). */
+const FIRST_REPORT_MONTH = '2026-05'
 
 const noStore = { 'Cache-Control': 'private, no-store' }
 const fail = (/** @type {number} */ status, /** @type {string} */ text) => new Response(text, { status, headers: noStore })
@@ -76,6 +78,20 @@ export async function GET(request, { params }) {
     // session and the outlet menu, never from the address.
     if (merchant.tier === 'hq' && !merchant.chosen) redirect('/group')
     if (format !== 'xlsx' && format !== 'pdf') return fail(400, 'Unknown format')
+    // ?month=YYYY-MM: the full report for a finished calendar month, from the Reports page (whole business).
+    const month = sp.get('month')
+    if (month !== null) {
+      if (!canOpen(merchant, '/reports')) return fail(403, 'Not available for your login')
+      const lastFull = addMonths(monthStart(today), -1).slice(0, 7)
+      if (!/^\d{4}-\d{2}$/.test(month) || month < FIRST_REPORT_MONTH || month > lastFull) return fail(400, 'Please pick a finished month.')
+      const nowIso = new Date().toISOString()
+      const loaded = await loadInsights({ merchant, outletId: null, tab: 'all', period: 'month', range: '3m', nowIso, month })
+      const tabs = TABS.filter((t) => t !== 'outlets' || loaded.showOutlets)
+      const header = { business: merchant.tradingName, outlet: null, period: periodText({ scope: 'full', tab: 'overview', period: 'month', range: '3m', today, month }), generatedAt: formatWhen(nowIso) }
+      const name = insightsFileName({ scope: 'full', tab: 'overview', period: 'month', range: '3m', today, month })
+      if (format === 'pdf') return file(await renderInsightsPdf(loaded, { tabs, header, full: true }), 'application/pdf', `${name}.pdf`)
+      return file(await buildInsightsWorkbook(loaded, { tabs, header }), XLSX, `${name}.xlsx`)
+    }
     const scope = sp.get('scope') === 'full' ? 'full' : 'tab'
     const tab = parseTab(sp.get('tab'))
     const period = parsePeriod(sp.get('period'))

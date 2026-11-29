@@ -138,3 +138,30 @@ test('TC-INS-07b: the download route keeps to the same rules as the page', async
   expect(hq.status()).toBeLessThan(400)
   expect(hq.headers()['location']).toContain('/group')
 })
+
+test('TC-INS-08: the full report downloads from Insights and, per month, from Reports', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'downloads checked on desktop')
+  await loginWithForm(page, 'retail@demo.local')
+  await page.goto('/insights?period=month')
+  await page.getByRole('button', { name: 'Full report' }).click()
+  const [pdf] = await Promise.all([page.waitForEvent('download'), page.getByRole('menuitem', { name: /PDF/ }).click()])
+  expect(pdf.suggestedFilename()).toMatch(/^insights-report-\d{4}-\d{2}\.pdf$/)
+
+  await page.goto('/reports')
+  const row = page.getByRole('listitem').filter({ has: page.getByRole('heading', { level: 3 }) }).first()
+  const link = row.getByRole('link', { name: 'Insights report (PDF)' })
+  const month = (await link.getAttribute('href'))?.match(/month=(\d{4}-\d{2})/)?.[1]
+  expect(month).toBeTruthy()
+  const [file] = await Promise.all([page.waitForEvent('download'), link.click()])
+  expect(file.suggestedFilename()).toBe(`insights-report-${month}.pdf`)
+  await expect(row.getByRole('link', { name: 'Insights report (Excel)' })).toBeVisible()
+})
+
+test('TC-INS-08b: the monthly report is for whole-business logins only', async ({ page }) => {
+  await loginWithForm(page, 'kopi.bedok@demo.local')
+  const res = await page.request.get('/api/export/insights?scope=full&month=2026-10&format=pdf')
+  expect(res.status()).toBe(403)
+  await page.context().clearCookies()
+  await loginWithForm(page, 'retail@demo.local')
+  expect((await page.request.get('/api/export/insights?scope=full&month=2031-01&format=pdf')).status()).toBe(400)
+})
