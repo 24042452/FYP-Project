@@ -5,13 +5,39 @@ import { listOfferTakeups } from '@/lib/data/offers'
 import { sgtDate } from '@/lib/dates'
 import { buildOffersPage } from '@/lib/offers/view'
 import { OffersBoard } from '@/components/offers/OffersBoard'
+import { VoucherSplit } from '@/components/offers/VoucherSplit'
+import { PageTabs } from '@/components/promotions/custom/PageTabs'
 
 export const metadata = { title: 'Offers · Merchant Portal' }
 
-export default async function OffersPage() {
+export default async function OffersPage({ searchParams }) {
   // The merchant comes only from the session. Like Promotions, an owner's page follows the outlet picked in the
   // "Showing" menu; an outlet manager only ever gets take-ups that include their own outlet.
   const merchant = await requirePage('/offers')
+  const sp = await searchParams
+  const vouchersTab = sp?.view === 'vouchers'
+  const tabs = (
+    <PageTabs
+      label="Kinds of offer"
+      tabs={[
+        { href: '/offers', label: 'Deals for your business', current: !vouchersTab },
+        { href: '/offers?view=vouchers', label: 'Voucher partners', current: vouchersTab },
+      ]}
+    />
+  )
+  // The "Voucher partners" tab (Samuel's split-payment preview): nothing from the database.
+  if (vouchersTab) {
+    return (
+      <div className="flex flex-col gap-6">
+        <div>
+          <h1 className="text-[28px] leading-tight font-bold">Offers</h1>
+          <p className="mt-1 text-[14px] text-ink-3">Voucher partners · see how a voucher and a NETS payment could split one bill</p>
+        </div>
+        {tabs}
+        <VoucherSplit />
+      </div>
+    )
+  }
   const { selected } = await getSelectedOutlet(merchant)
   const outletId = selected?.id ?? merchant.outletId ?? null
   const today = sgtDate(new Date().toISOString())
@@ -48,6 +74,8 @@ export default async function OffersPage() {
           </p>
         ) : null}
       </div>
+
+      {tabs}
 
       <OffersBoard yours={m.yours} cards={m.cards} chips={m.chips} picker={m.picker} />
     </div>
