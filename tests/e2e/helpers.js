@@ -1,4 +1,5 @@
 import mysql from 'mysql2/promise'
+import { SAMPLE_CUSTOM_PROMOTIONS } from '../../lib/promotions/custom.js'
 
 export const DEMO_PASSWORD = () => {
   const pw = process.env.DEMO_PASSWORD
@@ -86,6 +87,35 @@ export async function resetPromotions(email) {
     await conn.query('DELETE FROM promotion_runs WHERE merchant_id = ? AND created_at > UTC_TIMESTAMP() - INTERVAL 2 DAY', [id])
     await conn.query('DELETE FROM offer_takeups WHERE merchant_id = ? AND created_at > UTC_TIMESTAMP() - INTERVAL 2 DAY', [id])
     await conn.query('UPDATE promotion_runs SET stopped_on = NULL, stopped_by = NULL WHERE merchant_id = ?', [id])
+  } finally {
+    await conn.end()
+  }
+}
+
+/**
+ * Put a business's "Your own" promotions back as seeded (drop ones the tests made, restore the samples' status
+ * and results) and remove its group deals.
+ * @param {string} email a login of that business
+ */
+export async function resetMarketingAdditions(email) {
+  const url = process.env.DATABASE_ADMIN_URL
+  if (!url) throw new Error('DATABASE_ADMIN_URL is not set (it comes from .env.local)')
+  const conn = await mysql.createConnection(url)
+  try {
+    const [rows] = await conn.query(
+      'SELECT mu.merchant_id AS id FROM merchant_users mu JOIN users u ON u.user_id = mu.user_id WHERE u.email = ? LIMIT 1',
+      [email],
+    )
+    if (!rows[0]) throw new Error(`No merchant found for ${email}. Run npm run seed first.`)
+    const id = rows[0].id
+    await conn.query('DELETE FROM custom_promotions WHERE merchant_id = ? AND is_sample = 0', [id])
+    for (const p of SAMPLE_CUSTOM_PROMOTIONS) {
+      await conn.query(
+        'UPDATE custom_promotions SET status = ?, redemptions = ?, sales_cents = ?, estimated_extra_cents = ? WHERE merchant_id = ? AND code = ?',
+        [p.status, p.redemptions, p.salesCents, p.estimatedExtraCents, id, p.code],
+      )
+    }
+    await conn.query('DELETE FROM group_buys WHERE merchant_id = ?', [id])
   } finally {
     await conn.end()
   }
