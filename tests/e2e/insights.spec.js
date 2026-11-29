@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { loginWithForm } from './helpers.js'
+import { DEMO_PASSWORD, loginWithForm } from './helpers.js'
 
 test('TC-INS-01: Sales patterns shows findings and the charts, and the range can be changed', async ({ page }) => {
   await loginWithForm(page, 'hawker@demo.local')
@@ -101,4 +101,40 @@ test('TC-INS-06: Payments shows how customers pay over time and links to the fai
   await expect(page.getByRole('heading', { name: 'Refunds' })).toBeVisible()
   await page.getByRole('link', { name: 'See failed payments' }).click()
   await page.waitForURL('**/transactions?status=failed')
+})
+
+test('TC-INS-07: each tab downloads as Excel and PDF, named after what is on screen', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'downloads checked on desktop')
+  await loginWithForm(page, 'retail@demo.local')
+  for (const [path, re] of [
+    ['/insights?period=week', /^insights-overview-week-\d{4}-\d{2}-\d{2}\.(xlsx|pdf)$/],
+    ['/insights?tab=patterns', /^insights-patterns-\d{4}-\d{2}-\d{2}-to-\d{4}-\d{2}-\d{2}\.(xlsx|pdf)$/],
+    ['/insights?tab=payments&range=4w', /^insights-payments-\d{4}-\d{2}-\d{2}-to-\d{4}-\d{2}-\d{2}\.(xlsx|pdf)$/],
+    ['/insights?tab=outlets', /^insights-outlets-.+\.(xlsx|pdf)$/],
+  ]) {
+    await page.goto(path)
+    for (const [choice, ext] of [['Excel', '.xlsx'], ['PDF', '.pdf']]) {
+      await page.getByRole('button', { name: 'Download' }).click()
+      const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('menuitem', { name: new RegExp(choice) }).click()])
+      expect(file.suggestedFilename()).toMatch(re)
+      expect(file.suggestedFilename().endsWith(ext)).toBe(true)
+    }
+  }
+})
+
+test('TC-INS-07b: the download route keeps to the same rules as the page', async ({ page }) => {
+  await loginWithForm(page, 'kopi.bedok@demo.local')
+  const res = await page.request.get('/api/export/insights?scope=tab&tab=outlets&format=xlsx')
+  expect(res.status()).toBe(400)
+  await page.context().clearCookies()
+  // Head office lands on the group overview and has not picked a franchisee yet.
+  await page.goto('/login')
+  await page.getByLabel('Email').fill('kopi.hq@demo.local')
+  await page.getByLabel('Password').fill(DEMO_PASSWORD())
+  await page.getByRole('button', { name: 'Log in', exact: true }).click()
+  await page.waitForURL((url) => url.pathname === '/group')
+  const hq = await page.request.get('/api/export/insights?scope=tab&tab=overview&format=xlsx', { maxRedirects: 0 })
+  expect(hq.status()).toBeGreaterThanOrEqual(300)
+  expect(hq.status()).toBeLessThan(400)
+  expect(hq.headers()['location']).toContain('/group')
 })

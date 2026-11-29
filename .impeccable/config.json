@@ -105,6 +105,24 @@
         "value": "42px",
         "createdAt": "2026-11-12T06:46:12.059Z",
         "reason": "Login hero headline max size; shipped mockup value that passed the 2026-11-12 finish review; DESIGN.md ramp omits it"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "*",
+        "files": [
+          "lib/export/insights-pdf.jsx"
+        ],
+        "createdAt": "2026-11-29T15:23:29.934Z",
+        "reason": "Insights PDF uses react-pdf built-in Helvetica and the same ink colour as the existing lib/export/pdf.jsx (check-up and bill PDFs)"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "*",
+        "files": [
+          "lib/export/insights-pdf.jsx"
+        ],
+        "createdAt": "2026-11-29T15:23:30.226Z",
+        "reason": "Insights PDF uses react-pdf built-in Helvetica and the same ink colour as the existing lib/export/pdf.jsx (check-up and bill PDFs)"
       }
     ]
   }

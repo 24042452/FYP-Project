@@ -1,0 +1,83 @@
+import { describe, expect, it } from 'vitest'
+import ExcelJS from 'exceljs'
+import { insightsFileName, insightsSections, periodText } from '../../lib/export/insights-content.js'
+import { buildInsightsWorkbook } from '../../lib/export/insights-xlsx.js'
+import { pdfSafe, renderInsightsPdf } from '../../lib/export/insights-pdf.jsx'
+import { buildOverviewModel } from '../../lib/insights/overview.js'
+
+const row = (day, channel, cents, txn = 1) => ({ day, channel, grossCents: cents, txnCount: txn, failedCount: 0, feeCents: Math.round(cents / 100) })
+const NOW = '2026-11-29T07:30:00Z'
+const overview = buildOverviewModel({
+  period: 'day', nowIso: NOW,
+  todayHours: [{ hour: 10, grossCents: 5000, successes: 2, feeCents: 50 }],
+  beforeHours: [{ hour: 10, grossCents: 4000, successes: 2, feeCents: 40 }],
+  todayRows: [row('2026-11-29', 'nets_qr', 3000), row('2026-11-29', 'card', 2000)],
+  currRows: [row('2026-11-29', 'nets_qr', 3000)], prevRows: [], prevFullRows: [],
+})
+const loaded = {
+  tab: 'overview', period: 'day', range: '3m', month: null, showOutlets: false, overview,
+  suggestions: [{ id: 'best_day', tab: 'patterns', title: 'Saturdays are your best day', text: 'Plan staff.', weight: 20 }],
+}
+const header = { business: 'Ah Hock Chicken Rice', outlet: null, period: 'Today, Sun 29 Nov 2026', generatedAt: '29 Nov 2026, 3:30 pm' }
+
+describe('insightsFileName', () => {
+  it('names a tab file after the tab and what is on screen', () => {
+    expect(insightsFileName({ scope: 'tab', tab: 'overview', period: 'day', range: '3m', today: '2026-11-29' })).toBe('insights-overview-2026-11-29')
+    expect(insightsFileName({ scope: 'tab', tab: 'overview', period: 'week', range: '3m', today: '2026-11-29' })).toBe('insights-overview-week-2026-11-23')
+    expect(insightsFileName({ scope: 'tab', tab: 'overview', period: 'month', range: '3m', today: '2026-11-29' })).toBe('insights-overview-2026-11')
+    expect(insightsFileName({ scope: 'tab', tab: 'patterns', period: 'day', range: '3m', today: '2026-11-29' })).toBe('insights-patterns-2026-08-30-to-2026-11-28')
+  })
+
+  it('names the full report after the period, or the month for Reports', () => {
+    expect(insightsFileName({ scope: 'full', tab: 'overview', period: 'week', range: '3m', today: '2026-11-29' })).toBe('insights-report-week-2026-11-23')
+    expect(insightsFileName({ scope: 'full', tab: 'overview', period: 'day', range: '3m', today: '2026-11-29', month: '2026-10' })).toBe('insights-report-2026-10')
+  })
+})
+
+describe('Overview downloads', () => {
+  it('has a section with "Money in today", "Compared with before" and the suggestions', () => {
+    const [sec] = insightsSections(loaded, ['overview'])
+    expect(sec.charts.map((c) => c.sheet)).toEqual(['Money in today', 'Compared with before', 'Suggestions'])
+  })
+
+  it('builds an Excel file with an "About this file" sheet first', async () => {
+    const wb = new ExcelJS.Workbook()
+    await wb.xlsx.load(await buildInsightsWorkbook(loaded, { tabs: ['overview'], header }))
+    expect(wb.worksheets.map((w) => w.name)).toEqual(['About this file', 'Money in today', 'Compared with before', 'Suggestions'])
+    const about = wb.getWorksheet('About this file')
+    expect(JSON.stringify(about.getSheetValues())).toContain('Ah Hock Chicken Rice')
+    const mix = wb.getWorksheet('Money in today')
+    expect(JSON.stringify(mix.getSheetValues())).toContain('NETS QR')
+  })
+
+  it('renders a PDF', async () => {
+    const pdf = await renderInsightsPdf(loaded, { tabs: ['overview'], header })
+    expect(pdf.subarray(0, 4).toString()).toBe('%PDF')
+  })
+})
+
+describe('periodText', () => {
+  it('says what period a file covers, in words', () => {
+    expect(periodText({ scope: 'tab', tab: 'overview', period: 'day', range: '3m', today: '2026-11-29' })).toBe('Today, 29 Nov 2026')
+    expect(periodText({ scope: 'tab', tab: 'overview', period: 'week', range: '3m', today: '2026-11-29' })).toBe('This week, 23 Nov to 29 Nov 2026')
+    expect(periodText({ scope: 'tab', tab: 'overview', period: 'month', range: '3m', today: '2026-11-29' })).toBe('November 2026 so far')
+    expect(periodText({ scope: 'tab', tab: 'patterns', period: 'day', range: '4w', today: '2026-11-29' })).toBe('Last 4 weeks, 1 Nov to 28 Nov 2026')
+    expect(periodText({ scope: 'full', tab: 'overview', period: 'day', range: '3m', today: '2026-11-29' })).toBe('Today, 29 Nov 2026 · Last 3 months, 30 Aug to 28 Nov 2026')
+    expect(periodText({ scope: 'full', tab: 'overview', period: 'day', range: '3m', today: '2026-11-29', month: '2026-10' })).toBe('October 2026')
+  })
+})
+
+describe('pdfSafe', () => {
+  it('swaps characters the PDF font cannot draw', () => {
+    expect(pdfSafe('▲ 8.7% vs last Sunday')).toBe('+8.7% vs last Sunday')
+    expect(pdfSafe('Sales: $1 (▼ 2.3%).')).toBe('Sales: $1 (-2.3%).')
+    expect(pdfSafe('12–1 pm · $5')).toBe('12–1 pm · $5')
+  })
+})
+
+describe('Overview "how" line', () => {
+  it('starts with a capital letter', () => {
+    const [sec] = insightsSections(loaded, ['overview'])
+    expect(sec.charts[1].how).toMatch(/^Each hour today/)
+  })
+})

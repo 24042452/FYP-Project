@@ -8,6 +8,15 @@ import { buildReconWorkbook, buildRefundsWorkbook, buildTransactionsWorkbook } f
 import { renderReconPdf } from '@/lib/export/pdf'
 import { addDays, sgtDate } from '@/lib/dates'
 import { isValidDate } from '@/lib/transactions/params'
+import { redirect } from 'next/navigation'
+import { getSelectedOutlet } from '@/lib/outlets/server'
+import { TABS, loadInsights, parseTab } from '@/lib/insights/load'
+import { parsePeriod } from '@/lib/insights/periods'
+import { parseRange } from '@/lib/insights/model'
+import { insightsFileName, periodText } from '@/lib/export/insights-content'
+import { buildInsightsWorkbook } from '@/lib/export/insights-xlsx'
+import { renderInsightsPdf } from '@/lib/export/insights-pdf'
+import { formatWhen } from '@/lib/transactions/format'
 
 export const runtime = 'nodejs'
 
@@ -60,6 +69,31 @@ export async function GET(request, { params }) {
     if (format !== 'xlsx') return fail(400, 'Unknown format')
     const rows = await listRefunds(merchant.id, { ...refundsRange(today), outletId: merchant.outletId })
     return file(await buildRefundsWorkbook(rows), XLSX, `refunds-${today}.xlsx`)
+  }
+
+  if (kind === 'insights') {
+    // The same data and rules as the Insights page (lib/insights/load.js): the merchant and outlet come from the
+    // session and the outlet menu, never from the address.
+    if (merchant.tier === 'hq' && !merchant.chosen) redirect('/group')
+    if (format !== 'xlsx' && format !== 'pdf') return fail(400, 'Unknown format')
+    const scope = sp.get('scope') === 'full' ? 'full' : 'tab'
+    const tab = parseTab(sp.get('tab'))
+    const period = parsePeriod(sp.get('period'))
+    const range = parseRange(sp.get('range'))
+    const { selected } = await getSelectedOutlet(merchant)
+    const nowIso = new Date().toISOString()
+    const loaded = await loadInsights({ merchant, outletId: selected?.id ?? null, tab: scope === 'full' ? 'all' : tab, period, range, nowIso })
+    if (scope === 'tab' && tab === 'outlets' && !loaded.showOutlets) return fail(400, 'Not available: Outlets needs several outlets and "All outlets".')
+    const tabs = scope === 'full' ? TABS.filter((t) => t !== 'outlets' || loaded.showOutlets) : [tab]
+    const header = {
+      business: merchant.tradingName,
+      outlet: selected?.name ?? null,
+      period: periodText({ scope, tab, period, range, today }),
+      generatedAt: formatWhen(nowIso),
+    }
+    const name = insightsFileName({ scope, tab, period, range, today })
+    if (format === 'pdf') return file(await renderInsightsPdf(loaded, { tabs, header, full: scope === 'full' }), 'application/pdf', `${name}.pdf`)
+    return file(await buildInsightsWorkbook(loaded, { tabs, header }), XLSX, `${name}.xlsx`)
   }
 
   return fail(404, 'Not found')

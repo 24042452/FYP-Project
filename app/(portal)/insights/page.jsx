@@ -10,6 +10,7 @@ import { PatternsTab } from '@/components/insights/PatternsTab'
 import { OutletsTab } from '@/components/insights/OutletsTab'
 import { PaymentsTab } from '@/components/insights/PaymentsTab'
 import { RangeNav } from '@/components/insights/RangeNav'
+import { DownloadMenu } from '@/components/insights/DownloadMenu'
 import { SwitchFx } from '@/components/dashboard/SwitchFx'
 import { Panel, EmptyState } from '@/components/dashboard/Panel'
 
@@ -44,7 +45,13 @@ export default async function InsightsPage({ searchParams }) {
         {tab !== 'overview' ? <RangeNav tab={tab} period={period} range={range} /> : null}
       </div>
 
-      <InsightTabs current={tab} showOutlets={data.showOutlets} period={period} range={range} />
+      <InsightTabs
+        current={tab}
+        showOutlets={data.showOutlets}
+        period={period}
+        range={range}
+        actions={<DownloadMenu label="Download" query={`scope=tab&tab=${tab}&period=${period}&range=${range}`} />}
+      />
 
       <SwitchFx fxKey={`${tab}|${period}|${range}|${outletId ?? 'all'}`} variant="panels" className="flex flex-col gap-5 sm:gap-6">
         {tab === 'overview' ? <OverviewTab model={data.overview} suggestions={data.suggestions} period={period} range={range} /> : null}
