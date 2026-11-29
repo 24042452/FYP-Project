@@ -7,6 +7,7 @@ import { loadInsights, parseTab } from '@/lib/insights/load'
 import { InsightTabs } from '@/components/insights/InsightTabs'
 import { OverviewTab } from '@/components/insights/OverviewTab'
 import { PatternsTab } from '@/components/insights/PatternsTab'
+import { OutletsTab } from '@/components/insights/OutletsTab'
 import { RangeNav } from '@/components/insights/RangeNav'
 import { SwitchFx } from '@/components/dashboard/SwitchFx'
 import { Panel, EmptyState } from '@/components/dashboard/Panel'
@@ -55,7 +56,8 @@ export default async function InsightsPage({ searchParams }) {
             </Panel>
           )
         ) : null}
-        {tab === 'payments' || tab === 'outlets' ? (
+        {tab === 'outlets' ? <OutletsTab model={data.outlets} suggestions={data.suggestions} /> : null}
+        {tab === 'payments' ? (
           <Panel title="Coming in this release">
             <EmptyState>This part of Insights is being built.</EmptyState>
           </Panel>

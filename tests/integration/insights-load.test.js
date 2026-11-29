@@ -55,6 +55,13 @@ describe('loadInsights', () => {
     expect(r.patterns.findings).toBeDefined()
   })
 
+  it('loads the Outlets tab only when it applies', async () => {
+    const r = await loadInsights({ merchant: merchant(M), outletId: null, tab: 'outlets', period: 'day', range: '3m', nowIso: NOW })
+    expect(r.outlets.rows.map((o) => o.name).sort()).toEqual(['Alpha', 'Beta'])
+    const solo = await loadInsights({ merchant: merchant(SOLO), outletId: null, tab: 'outlets', period: 'day', range: '3m', nowIso: NOW })
+    expect(solo.outlets).toBeUndefined()
+  })
+
   it('uses a whole finished month for Reports, for all outlets', async () => {
     const r = await loadInsights({ merchant: merchant(M), outletId: A, tab: 'overview', period: 'month', range: '3m', nowIso: NOW, month: '2026-10' })
     expect(r.overview.intake).toBeNull()

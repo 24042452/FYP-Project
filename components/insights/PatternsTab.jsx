@@ -74,26 +74,6 @@ export function PatternsTab({ model: m, suggestions }) {
         </Panel>
       </div>
 
-      {m.outlets.rows.length > 0 ? (
-        <Panel title="Sales by outlet" tech="Outlet comparison">
-          <div className="mb-4">
-            <Say say={m.outlets.say} />
-          </div>
-          <ul className="m-0 flex list-none flex-col gap-3.5 p-0" data-testid="outlet-bars">
-            {m.outlets.rows.map((o) => (
-              <li key={o.id} className="grid grid-cols-[minmax(0,1fr)_3.2em] items-center gap-x-3 gap-y-1.5 text-[15px] sm:grid-cols-[14em_minmax(0,1fr)_7em_3.2em]">
-                <span className="truncate">{o.name}</span>
-                <span className="col-span-2 row-start-2 h-2 overflow-hidden rounded-full bg-mute-bg sm:col-span-1 sm:row-start-1 sm:col-start-2" aria-hidden="true">
-                  <i className="block h-full rounded-full bg-nets-blue" style={{ width: `${o.pct}%` }} />
-                </span>
-                <span className="hidden text-right text-ink-2 tabular-nums sm:inline">{o.amount}</span>
-                <span className="text-right text-ink-2 tabular-nums">{o.pct}%</span>
-              </li>
-            ))}
-          </ul>
-        </Panel>
-      ) : null}
-
       <Suggestions items={suggestions.filter((s) => s.tab === 'patterns')} title="Suggestions for your sales patterns" />
     </div>
   )

@@ -24,11 +24,23 @@ test('TC-INS-01: Sales patterns shows findings and the charts, and the range can
   await expect(range.getByRole('link', { name: /4 weeks/ })).toHaveAttribute('aria-current', 'true')
 })
 
-test('TC-INS-02: a business with several outlets sees them compared', async ({ page }) => {
+test('TC-INS-02: a business with several outlets compares them on the Outlets tab', async ({ page }) => {
   await loginWithForm(page, 'retail@demo.local')
+  await page.goto('/insights')
+  await page.getByRole('navigation', { name: 'Insights sections' }).getByRole('link', { name: 'Outlets' }).click()
+  await page.waitForURL('**/insights?tab=outlets')
+  const table = page.getByTestId('outlet-table')
+  await expect(table.getByTestId('outlet-row')).toHaveCount(3)
+  for (const name of ['Online store', 'Bedok Mall #B1-30', 'Tampines Mall #02-15']) await expect(table.getByText(name).first()).toBeVisible()
+  await expect(table.getByText('Top outlet')).toBeVisible()
+  await expect(table.getByText(/% of sales/).first()).toBeVisible()
+  const legend = page.getByTestId('outlet-legend')
+  await expect(legend).toContainText('Online store')
+  await expect(page.getByTestId('chart-outlet-lines').locator('svg').first()).toBeVisible()
+  await expect(page.getByTestId('outlet-mix')).toBeVisible()
+  // Sales patterns no longer repeats the outlet comparison.
   await page.goto('/insights?tab=patterns')
-  await expect(page.getByRole('heading', { name: /Sales by outlet/ })).toBeVisible()
-  await expect(page.getByTestId('outlet-bars').getByRole('listitem')).toHaveCount(3)
+  await expect(page.getByRole('heading', { name: /Sales by outlet/ })).toHaveCount(0)
 })
 
 test('TC-INS-03: an outlet manager sees Insights for their own outlet only', async ({ page }) => {
