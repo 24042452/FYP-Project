@@ -4,7 +4,7 @@ Final Year Project with industry partner **NETS** (Singapore payments): an enhan
 
 ## Where we left off (update this section at the end of every session)
 
-**Last updated:** 2026-11-29 (Samuel's marketing additions ported onto main as a PR: Your own promotions, Voucher partners, Group Buys)
+**Last updated:** 2026-11-29 (marketing additions merged as PR #20; Insights v2 built and opened as a PR under Sherwin)
 **Current phase: MVP LIVE, polishing and preparing the Touchpoint 1 demo.** The MVP is built, reviewed, merged into `main` and deployed.
 **Next deadline:** Touchpoint 1 MVP demo to NETS & RP, about 2026-11-25.
 **Start next session with:** read "Next steps" and "Working with Dylan" below, then `git checkout main && git pull`. On a new computer, do "Setting up on another computer" first.
@@ -35,7 +35,8 @@ Merged so far (all 2026-11-15):
 - PR #9 (2026-11-22): franchise tiers (ADR-003, `docs/features/franchise.md`): head office (group overview `/group`, view only), franchisee owner, outlet manager (locked to one outlet). Demo: Kopi Corner (East, West, North) with logins kopi.hq@, kopi.east@, kopi.bedok.local
 
 - PR (pending): **Offers & Promotions** `/campaigns` and `/offers` (`docs/features/offers-promotions.md`): take up 4-week promotions per payment type and outlet with a slide-out, stop, estimated results; sample offers by business type. Authored as `IzakiXD` (Samuel's GitHub noreply), merge with a merge commit
-- PR (pending, 2026-11-29): **Marketing additions** (branch `feat/marketing-additions`), ported from Samuel's own copy (`C:\Users\DylanT\Documents\FYP-Project-main`; his no-MySQL demo mode `lib/demo/store.js` was deliberately left out): Promotions "Your own" tab (`/campaigns?view=own`, build/test/track your own promotions), Offers "Voucher partners" tab (`/offers?view=vouchers`, split-payment preview), **Group Buys** `/group-buys` with public invite page `/group-buy/<token>` (`docs/features/group-buys.md`). Migration `0011` applied to Azure and re-seeded on 2026-11-29. Authored as `IzakiXD`, merge with a merge commit
+- PR (pending, 2026-11-29): **Insights v2** (branch `feat/insights-v2`, `docs/features/insights.md`, design `docs/superpowers/specs/2026-11-29-insights-v2-design.md`): four tabs (Overview with money in today and Day/Week/Month comparison, Sales patterns with heat map and month estimate, Payments, Outlets), rule-based suggestions, per-tab and full-report downloads (PDF/Excel), "Insights report" per month on Reports. No migration. Authored as `sherwinhp`, merge with a merge commit
+- PR #20 (merged 2026-11-29): **Marketing additions** (branch `feat/marketing-additions`), ported from Samuel's own copy (`C:\Users\DylanT\Documents\FYP-Project-main`; his no-MySQL demo mode `lib/demo/store.js` was deliberately left out): Promotions "Your own" tab (`/campaigns?view=own`, build/test/track your own promotions), Offers "Voucher partners" tab (`/offers?view=vouchers`, split-payment preview), **Group Buys** `/group-buys` with public invite page `/group-buy/<token>` (`docs/features/group-buys.md`). Migration `0011` applied to Azure and re-seeded on 2026-11-29. Authored as `IzakiXD`, merge with a merge commit
 - PR (pending): **Refunds & disputes** `/disputes` (`docs/features/refunds-disputes.md`): refunds in payouts and the check-up, disputes with accept/decline and evidence files, read-only API. Authored as `igiveupman` (Deron's GitHub noreply), merge with a merge commit
 
 Waiting on the user:
