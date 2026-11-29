@@ -1,17 +1,18 @@
 'use client'
 
-import { Bar, BarChart, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis } from 'recharts'
+import { Bar, BarChart, CartesianGrid, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { shortDollars } from './CompareBars'
 import { useReducedMotion } from '@/components/dashboard/use-reduced-motion'
 
 const STRONG = '#0B4DB8'
 const LIGHT = '#A8C3F0'
 
 /**
- * One-measure bar chart for Insights. Highlighted bars are dark blue, the rest light blue; a part-finished
- * period is striped. Hover (or tap) shows the bar's sentence. Bars grow in, unless the device asks for less
+ * One-measure bar chart for Insights, with a dollar scale. Highlighted bars are dark blue, the rest light blue; a part-finished
+ * period is striped and an estimate is a dashed outline. Hover (or tap) shows the bar's sentence. Bars grow in, unless the device asks for less
  * motion. Screen readers get the same sentences as a list.
  * @param {{
- *   bars: {key: string, label: string, grossCents: number, highlight?: boolean, partial?: boolean, top?: string, value: string}[],
+ *   bars: {key: string, label: string, grossCents: number, highlight?: boolean, partial?: boolean, estimate?: boolean, top?: string, value: string}[],
  *   ariaLabel: string, height?: number, testId?: string,
  * }} props
  */
@@ -24,13 +25,15 @@ export function InsightBars({ bars, ariaLabel, height = 200, testId }) {
     <div data-testid={testId}>
       <div aria-hidden="true" style={{ height }} className="w-full">
         <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 320, height }}>
-          <BarChart data={data} margin={{ top: 22, right: 2, left: 2, bottom: 0 }} barCategoryGap={many ? 2 : '18%'}>
+          <BarChart data={data} margin={{ top: 22, right: 2, left: 0, bottom: 0 }} barCategoryGap={many ? 2 : '18%'}>
             <defs>
               <pattern id={patternId} width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
                 <rect width="7" height="7" fill="#FFFFFF" />
                 <rect width="4" height="7" fill={LIGHT} />
               </pattern>
             </defs>
+            <CartesianGrid vertical={false} stroke="#EEF2F7" />
+            <YAxis tick={{ fontSize: 12, fill: '#46536A' }} tickLine={false} axisLine={false} width={44} tickFormatter={shortDollars} />
             <XAxis
               dataKey="label"
               tickLine={false}
@@ -49,9 +52,31 @@ export function InsightBars({ bars, ariaLabel, height = 200, testId }) {
             />
             <Bar dataKey="dollars" radius={[4, 4, 0, 0]} maxBarSize={48} isAnimationActive={!reduced} animationDuration={600} animationEasing="ease-out">
               {data.map((d) => (
-                <Cell key={d.key} fill={d.partial ? `url(#${patternId})` : d.highlight ? STRONG : LIGHT} stroke={d.partial ? LIGHT : undefined} />
+                <Cell
+                  key={d.key}
+                  fill={d.estimate ? '#FFFFFF' : d.partial ? `url(#${patternId})` : d.highlight ? STRONG : LIGHT}
+                  stroke={d.estimate ? STRONG : d.partial ? LIGHT : undefined}
+                  strokeDasharray={d.estimate ? '4 3' : undefined}
+                  strokeWidth={d.estimate ? 1.5 : 1}
+                />
               ))}
-              <LabelList dataKey="top" position="top" style={{ fontSize: 11, fill: '#46536A', fontWeight: 600 }} />
+              <LabelList
+                dataKey="top"
+                content={({ x, y, width, value, index }) =>
+                  value ? (
+                    // On phones only the highlighted bars keep their figure, so 7 labels never run into each other.
+                    <text
+                      x={Number(x) + Number(width) / 2}
+                      y={Number(y) - 6}
+                      textAnchor="middle"
+                      className={data[Number(index)]?.highlight || data[Number(index)]?.estimate ? '' : 'max-sm:hidden'}
+                      style={{ fontSize: 11, fill: '#46536A', fontWeight: 600 }}
+                    >
+                      {value}
+                    </text>
+                  ) : null
+                }
+              />
             </Bar>
           </BarChart>
         </ResponsiveContainer>

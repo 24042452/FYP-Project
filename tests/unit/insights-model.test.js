@@ -98,3 +98,32 @@ describe('buildInsightsModel', () => {
     expect(m.dates).toBe('24 Aug to 22 Nov 2026')
   })
 })
+
+describe('buildInsightsModel raw figures (for suggestions)', () => {
+  it('gives the quiet stretch and the best day as numbers', () => {
+    expect(m.raw.quiet).toEqual({ start: 15, end: 17, share: expect.any(Number) })
+    expect(m.raw.quiet.share).toBeLessThan(5)
+    expect(m.raw.bestDay).toEqual({ name: 'Friday', abovePct: 35 })
+  })
+
+  it('has no raw figures without sales', () => {
+    const empty = buildInsightsModel({ range: '3m', today: TODAY, rows: [], heat: [] })
+    expect(empty.raw).toEqual({ quiet: null, bestDay: null })
+  })
+})
+
+describe('buildInsightsModel with a span (a calendar month)', () => {
+  it('averages each weekday over how often it occurs in the span', () => {
+    // October 2026: Thursday, Friday and Saturday occur 5 times, the other days 4 times.
+    const oct = rowsBetween('2026-10-01', '2026-10-31')
+    const mo = buildInsightsModel({ range: '3m', today: '2026-11-29', rows: oct, heat, span: { from: '2026-10-01', to: '2026-10-31' } })
+    expect(mo.days.bars.map((b) => b.grossCents)).toEqual(PER_DAY)
+    expect(mo.dates).toBe('1 Oct to 31 Oct 2026')
+  })
+
+  it('gives the same result as the range when the span is the range', () => {
+    const same = buildInsightsModel({ range: '3m', today: TODAY, rows, heat, span: { from: dates.from, to: dates.to } })
+    expect(same.days).toEqual(m.days)
+    expect(same.findings).toEqual(m.findings)
+  })
+})

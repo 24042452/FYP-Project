@@ -6,8 +6,18 @@ import { listRefunds } from '@/lib/data/refunds'
 import { refundsRange } from '@/lib/disputes/view'
 import { buildReconWorkbook, buildRefundsWorkbook, buildTransactionsWorkbook } from '@/lib/export/xlsx'
 import { renderReconPdf } from '@/lib/export/pdf'
-import { addDays, sgtDate } from '@/lib/dates'
+import { addDays, addMonths, monthStart, sgtDate } from '@/lib/dates'
 import { isValidDate } from '@/lib/transactions/params'
+import { redirect } from 'next/navigation'
+import { getSelectedOutlet } from '@/lib/outlets/server'
+import { TABS, loadInsights, parseTab } from '@/lib/insights/load'
+import { parsePeriod } from '@/lib/insights/periods'
+import { parseRange } from '@/lib/insights/model'
+import { insightsFileName, periodText } from '@/lib/export/insights-content'
+import { buildInsightsWorkbook } from '@/lib/export/insights-xlsx'
+import { renderInsightsPdf } from '@/lib/export/insights-pdf'
+import { formatWhen } from '@/lib/transactions/format'
+import { FIRST_REPORT_MONTH } from '@/lib/reports/months'
 
 export const runtime = 'nodejs'
 
@@ -60,6 +70,45 @@ export async function GET(request, { params }) {
     if (format !== 'xlsx') return fail(400, 'Unknown format')
     const rows = await listRefunds(merchant.id, { ...refundsRange(today), outletId: merchant.outletId })
     return file(await buildRefundsWorkbook(rows), XLSX, `refunds-${today}.xlsx`)
+  }
+
+  if (kind === 'insights') {
+    // The same data and rules as the Insights page (lib/insights/load.js): the merchant and outlet come from the
+    // session and the outlet menu, never from the address.
+    if (merchant.tier === 'hq' && !merchant.chosen) redirect('/group')
+    if (format !== 'xlsx' && format !== 'pdf') return fail(400, 'Unknown format')
+    // ?month=YYYY-MM: the full report for a finished calendar month, from the Reports page (whole business).
+    const month = sp.get('month')
+    if (month !== null) {
+      if (!canOpen(merchant, '/reports')) return fail(403, 'Not available for your login')
+      const lastFull = addMonths(monthStart(today), -1).slice(0, 7)
+      if (!/^\d{4}-\d{2}$/.test(month) || month < FIRST_REPORT_MONTH || month > lastFull) return fail(400, 'Please pick a finished month.')
+      const nowIso = new Date().toISOString()
+      const loaded = await loadInsights({ merchant, outletId: null, tab: 'all', period: 'month', range: '3m', nowIso, month })
+      const tabs = TABS.filter((t) => t !== 'outlets' || loaded.showOutlets)
+      const header = { business: merchant.tradingName, outlet: null, period: periodText({ scope: 'full', tab: 'overview', period: 'month', range: '3m', today, month }), generatedAt: formatWhen(nowIso) }
+      const name = insightsFileName({ scope: 'full', tab: 'overview', period: 'month', range: '3m', today, month })
+      if (format === 'pdf') return file(await renderInsightsPdf(loaded, { tabs, header, full: true }), 'application/pdf', `${name}.pdf`)
+      return file(await buildInsightsWorkbook(loaded, { tabs, header }), XLSX, `${name}.xlsx`)
+    }
+    const scope = sp.get('scope') === 'full' ? 'full' : 'tab'
+    const tab = parseTab(sp.get('tab'))
+    const period = parsePeriod(sp.get('period'))
+    const range = parseRange(sp.get('range'))
+    const { selected } = await getSelectedOutlet(merchant)
+    const nowIso = new Date().toISOString()
+    const loaded = await loadInsights({ merchant, outletId: selected?.id ?? null, tab: scope === 'full' ? 'all' : tab, period, range, nowIso })
+    if (scope === 'tab' && tab === 'outlets' && !loaded.showOutlets) return fail(400, 'Not available: Outlets needs several outlets and "All outlets".')
+    const tabs = scope === 'full' ? TABS.filter((t) => t !== 'outlets' || loaded.showOutlets) : [tab]
+    const header = {
+      business: merchant.tradingName,
+      outlet: selected?.name ?? null,
+      period: periodText({ scope, tab, period, range, today }),
+      generatedAt: formatWhen(nowIso),
+    }
+    const name = insightsFileName({ scope, tab, period, range, today })
+    if (format === 'pdf') return file(await renderInsightsPdf(loaded, { tabs, header, full: scope === 'full' }), 'application/pdf', `${name}.pdf`)
+    return file(await buildInsightsWorkbook(loaded, { tabs, header }), XLSX, `${name}.xlsx`)
   }
 
   return fail(404, 'Not found')

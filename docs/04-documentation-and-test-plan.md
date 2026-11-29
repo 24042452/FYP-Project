@@ -73,15 +73,27 @@ Refunds & disputes rows:
 | TC-GB-01 | Group Buy, split link | Owner creates a 2-person deal; a customer opens the invite link (no login) | Customer joins and simulates payment; owner marks the host payment | Group locks when full, then shows Demo complete with the host voucher | e2e `marketing-additions.spec.js` | Pass |
 | TC-GB-02 | Group Buy, shared cart | Owner creates a shared-cart deal | Customer joins and adds an item; owner locks and runs one checkout | Demo complete for both | e2e `marketing-additions.spec.js` | Pass |
 | TC-GB-03 | Group Buy, member leaves | 3-person minimum, 2 customers joined, locked | One pays, the other leaves | Discount removed (below the minimum), payment marks cleared; completes after the rest pay | e2e `marketing-additions.spec.js` | Pass |
+| TC-INS-01 | Sales patterns | Ah Hock owner, Insights > Sales patterns | Read the findings, tap the heat map, change the range | Findings, heat map with its figure, estimate note, charts; range switches | e2e `insights.spec.js` | Pass |
+| TC-INS-02 | Outlets tab | Tan & Sons owner | Open Outlets | 3 outlets with sales, share and tags, a legend with outlet names, weekly lines, mix per outlet | e2e `insights.spec.js` | Pass |
+| TC-INS-03 | Outlet manager | Logged in as an outlet manager | Open Insights | Their outlet only | e2e `insights.spec.js` | Pass |
+| TC-INS-04 | Overview | Ah Hock owner | Open Insights, switch Day / Week / Month | Money in today; legend Today / Last <weekday>; Mon…Sun; 1–7; tiles | e2e `insights.spec.js` | Pass |
+| TC-INS-05 | Outlets only when it applies | Outlet manager; Tan & Sons | Open `?tab=outlets` | Outlet manager gets Overview and no Outlets tab; Tan & Sons sees it | e2e `insights.spec.js` | Pass |
+| TC-INS-06 | Payments tab | Tan & Sons owner | Open Payments, press See failed payments | Legend with payment types, weekly mix chart, fees as % of sales, refunds; opens Sales & payments filtered to failed | e2e `insights.spec.js` | Pass |
+| TC-INS-07 | Tab downloads | Tan & Sons owner, desktop | Download each tab as Excel and PDF | Files named after the tab and what is on screen | e2e `insights.spec.js` | Pass |
+| TC-INS-07b | Download rules | Outlet manager; head office with no franchisee chosen | Ask for Outlets; ask for any file | 400; redirected to the group overview | e2e `insights.spec.js` | Pass |
+| TC-INS-08 | Full report and Reports link | Tan & Sons owner, desktop | Full report > PDF; Reports > Insights report (PDF) | `insights-report-YYYY-MM.pdf` from both; Excel link present | e2e `insights.spec.js` | Pass |
+| TC-INS-08b | Monthly report rules | Outlet manager; owner | Ask for a month report; ask for a future month | 403; 400 | e2e `insights.spec.js` | Pass |
+| TC-INS-09 | Heat map by keyboard | Ah Hock owner, desktop | Tab into the heat map, press the arrow keys | One stop in the tab order; the figure follows the arrows; chart drawings hidden from screen readers (lists read instead) | e2e `insights.spec.js` | Pass |
+| TC-INS-10 | Download ignores a foreign outlet | Tan & Sons owner with another business's outlet in the outlet cookie | Download the Overview Excel | Tan & Sons, "All outlets", nothing from the other business | e2e `insights.spec.js` | Pass |
 | TC-GB-04 | Group Buy access | Outlet manager; a browser with no login | Open /group-buys; call the invite API and the merchant API | Outlet manager sent Home; unknown invite 404; merchant API 401 | e2e `marketing-additions.spec.js` | Pass |
 
 ## 4. Results (2026-11-29)
 
 | Suite | Command | Result |
 |---|---|---|
-| Unit (Vitest) | `npm test` | 50 files, 562 tests passed |
-| Integration (Vitest + MySQL 8, `nets_portal_test`) | `npm run test:integration` | 18 files, 200 tests passed |
-| End-to-end (Playwright, Microsoft Edge, desktop 1280x800 and iPhone 13) | `npm run test:e2e` | 107 passed, 15 skipped (tests that run on one viewport only, by design: desktop-only or phone-only), 122 total across desktop and iPhone 13, against `npm run build && npm start` |
+| Unit (Vitest) | `npm test` | 59 files, 631 tests passed |
+| Integration (Vitest + MySQL 8, `nets_portal_test`) | `npm run test:integration` | 20 files, 218 tests passed |
+| End-to-end (Playwright, Microsoft Edge, desktop 1280x800 and iPhone 13) | `npm run test:e2e` | 122 passed, 18 skipped (tests that run on one viewport only, by design: desktop-only or phone-only), 140 total across desktop and iPhone 13, against `npm run build && npm start` |
 | Lint | `npm run lint` | no problems |
 
 Not yet done: AI evaluation set against a live model, accessibility scan (axe), usability sessions, UAT. GitHub Actions (`.github/workflows/ci.yml`) runs lint, unit and integration tests; e2e is run locally only because it needs a seeded database and a browser.
