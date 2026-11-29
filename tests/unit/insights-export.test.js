@@ -93,7 +93,7 @@ describe('full report', () => {
     const names = wb.worksheets.map((w) => w.name)
     expect(names[0]).toBe('About this file')
     expect(names[1]).toBe('Overview - Money in today')
-    expect(names.findIndex((n) => n.startsWith('Sales patterns'))).toBeGreaterThan(names.findIndex((n) => n.startsWith('Overview')))
+    expect(names.findIndex((n) => n.startsWith('Patterns'))).toBeGreaterThan(names.findIndex((n) => n.startsWith('Overview')))
     expect(names.some((n) => n.startsWith('Payments'))).toBe(true)
     expect(names.some((n) => n.startsWith('Outlets'))).toBe(false) // no outlets model loaded
     expect(new Set(names.map((n) => n.toLowerCase())).size).toBe(names.length)
@@ -113,5 +113,36 @@ describe('full report', () => {
     const pdf = await renderInsightsPdf(all, { tabs: ['overview', 'patterns', 'payments'], header, full: true })
     expect(pdf.subarray(0, 4).toString()).toBe('%PDF')
     expect(pdf.length).toBeGreaterThan(3000)
+  })
+})
+
+describe('full report suggestions', () => {
+  it("uses the Overview's own top 3 (3 months) in the Overview section, and the range's in the others", () => {
+    const two = {
+      ...loaded,
+      suggestions: [{ id: 'best_day', tab: 'patterns', title: 'From the range', text: '', weight: 20 }],
+      overviewSuggestions: [{ id: 'quiet_time', tab: 'patterns', title: 'From 3 months', text: '', weight: 50 }],
+    }
+    const [ov] = insightsSections(two, ['overview'])
+    expect(JSON.stringify(ov.charts.at(-1).rows)).toContain('From 3 months')
+  })
+})
+
+describe('full report sheet names', () => {
+  it('fits every name in Excel\'s 31 characters without cutting a word', async () => {
+    const pat = { findings: [], heat: { hours: [12], cells: [] }, trend: { say: '', bars: [] }, estimate: null, avgSpend: { say: '', bars: [] }, days: { say: '', bars: [] }, hours: { say: '', bars: [] } }
+    const pay = { mix: [], say: '', overTime: { weeks: [], series: [] }, avgSpend: [], failed: { rate: 0, count: 0, byChannel: [], reasons: [] }, fees: [], refunds: { count: 0, cents: 0, change: { text: 'No change' } } }
+    const outs = { say: '', rows: [], lines: { weeks: [], series: [] }, mix: [] }
+    const wb = new ExcelJS.Workbook()
+    await wb.xlsx.load(await buildInsightsWorkbook({ ...loaded, patterns: pat, payments: pay, outlets: outs }, { tabs: ['overview', 'patterns', 'payments', 'outlets'], header }))
+    expect(wb.worksheets.map((w) => w.name)).toEqual([
+      'About this file',
+      'Overview - Money in today', 'Overview - Compared with before', 'Overview - Suggestions',
+      'Patterns - What we noticed', 'Patterns - When you are busy', 'Patterns - Sales by month', 'Patterns - Average spend',
+      'Patterns - Best days', 'Patterns - Busiest hours', 'Patterns - Suggestions',
+      'Payments - How customers pay', 'Payments - Types by week', 'Payments - Spend by type', 'Payments - Failed payments',
+      'Payments - Why payments failed', 'Payments - NETS fees', 'Payments - Refunds', 'Payments - Suggestions',
+      'Outlets - Comparison', 'Outlets - Sales by week', 'Outlets - Payment mix', 'Outlets - Suggestions',
+    ])
   })
 })

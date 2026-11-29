@@ -20,19 +20,19 @@ Every chart has a plain title, a "How to read this" line, labels under its bars 
 - **Overview** (side by side):
   - **Money in today:** today so far against the same weekday last week up to the same hour, the number of sales, and how customers paid (share and dollars per payment type).
   - **Compared with before:** Day / Week / Month switch.
-    - Day: today by hour vs the same weekday last week (hours still to come show only last week's bar).
+    - Day: today by hour vs the same weekday last week (hours still to come show only last week's bar). The current hour last week counts only the minutes so far, so 9:30 am compares with half of last week's 9 am.
     - Week: Monday to today vs the same days last week, Mon…Sun.
     - Month: the 1st to today vs the same day numbers last month, capped at that month's last day, by week of the month (1–7, 8–14, …).
     - Tiles under the chart: Sales, Average spend, NETS fees, each with its change.
   - The top 3 suggestions, worked out over the last 3 months.
-- **Sales patterns:** v1's "What we noticed" cards; **When you're busy** (weekday × open-hour heat map, five shades, tap a square for its figure; scrolls inside its panel on phones); **Sales by month** with a dashed **estimate** bar for this month (month so far + each remaining day at the average for its weekday over the last 4 full weeks, "not a promise"); **Average spend** per weekday; **Best days**; **Busiest hours**.
+- **Sales patterns:** v1's "What we noticed" cards; **When you're busy** (weekday × open-hour heat map, five shades, tap a square for its figure; one keyboard stop moved with the arrow keys; scrolls inside its panel on phones); **Sales by month** with a dashed **estimate** bar for this month (month so far + each remaining day at the average for its weekday over the last 4 full weeks, "not a promise"); **Average spend** per weekday; **Best days**; **Busiest hours**.
 - **Payments:** how customers pay; payment types week by week (whole weeks, stacked); average spend by type; **failed payments** (rate per type, the top 3 reasons in plain words with what to do, link to Sales & payments filtered to failed); **NETS fees** per type and as % of that type's sales (synthetic prototype rates, said on the page); **refunds** with change.
 - **Outlets** (2+ outlets and "All outlets" only; otherwise the tab is hidden and `?tab=outlets` shows Overview): a comparison table (a card per outlet on phones) with sales, share, change, sales count, average spend and failed rate, tagged **Top outlet** and **Needs a look** (sales down 10% or more, or more than 5% failed); sales by week, one line per outlet (whole weeks only); how customers pay at each outlet.
 
 Each payment type has one fixed colour in every chart. "This" is blue, "before" is grey. Axis labels are 12px and value labels 11px (on phones only the highlighted bars keep their value label). Count-ups, growing bars and fade-ins are off with reduced motion.
 
 ## Suggestions
-Fixed rules (`lib/insights/suggestions.js`), each quiet below its threshold, most important first: failed payments ≥ 3% (with the top reason's action), an outlet that needs a look, refunds up ≥ 25% with at least 5, fees up ≥ 10% while sales rose less, a quiet stretch (v1 rule, links to Promotions > Your own), this month on track ≥ 5% above or below last month, one payment type ≥ 40% of sales (links to Offers), a best day ≥ 15% above the others. Overview shows the top 3 (worked out over 3 months); each other tab shows its own (over its range).
+Fixed rules (`lib/insights/suggestions.js`), each quiet below its threshold, most important first: failed payments ≥ 3% (with the top reason's action), an outlet that needs a look, refunds up ≥ 25% by amount (or starting from none) with at least 5, fees up ≥ 10% while sales rose less (says which payment type most of the rise came from), a quiet stretch (v1 rule, links to Promotions > Your own), this month on track ≥ 5% above or below last month, one payment type ≥ 40% of sales (links to Offers), a best day ≥ 15% above the others. Overview shows the top 3 (worked out over 3 months, also in the full report whatever range is chosen); each other tab shows its own (over its range).
 
 ## Downloads
 - **Download ▾** (each tab): PDF or Excel, following what is on screen. The file name says what it covers, e.g. `insights-overview-week-2026-11-23.xlsx` or `insights-patterns-2026-08-30-to-2026-11-28.pdf`.

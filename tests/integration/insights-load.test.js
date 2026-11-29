@@ -75,6 +75,25 @@ describe('loadInsights', () => {
     expect(solo.outlets).toBeUndefined()
   })
 
+  it("gives the full report's Overview the same suggestions as the screen, whatever range is chosen", async () => {
+    const screen = await loadInsights({ merchant: merchant(M), outletId: null, tab: 'overview', period: 'day', range: '4w', nowIso: NOW })
+    const full = await loadInsights({ merchant: merchant(M), outletId: null, tab: 'all', period: 'day', range: '4w', nowIso: NOW })
+    expect(full.overviewSuggestions).toEqual(screen.suggestions)
+  })
+
+  it('falls back to Overview inside the loader when Outlets does not apply (one load, not two)', async () => {
+    const solo = await loadInsights({ merchant: merchant(SOLO), outletId: null, tab: 'outlets', period: 'day', range: '3m', nowIso: NOW, fallback: true })
+    expect(solo.tab).toBe('overview')
+    expect(solo.overview.intake).toBeDefined()
+  })
+
+  it('runs each identical query only once per load', async () => {
+    const calls = []
+    await loadInsights({ merchant: merchant(M), outletId: null, tab: 'payments', period: 'day', range: '3m', nowIso: NOW, onQuery: (key) => calls.push(key) })
+    expect(new Set(calls).size).toBe(calls.length)
+    expect(calls.length).toBeGreaterThan(0)
+  })
+
   it('uses a whole finished month for Reports, for all outlets', async () => {
     const r = await loadInsights({ merchant: merchant(M), outletId: A, tab: 'overview', period: 'month', range: '3m', nowIso: NOW, month: '2026-10' })
     expect(r.overview.intake).toBeNull()

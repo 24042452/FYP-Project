@@ -206,13 +206,13 @@ export function InsightsPdf({ loaded, tabs, header, full }) {
             </View>
           ) : null}
           <Text style={[s.title, { marginTop: 16 }]}>Top suggestions</Text>
-          {(loaded.suggestions ?? []).slice(0, 3).map((x) => (
+          {(loaded.overviewSuggestions ?? loaded.suggestions ?? []).slice(0, 3).map((x) => (
             <View key={x.id + x.title} style={{ marginTop: 6 }} wrap={false}>
               <Text style={{ fontFamily: 'Helvetica-Bold' }}>{pdfSafe(x.title)}</Text>
               <Text style={s.muted}>{pdfSafe(x.text)}</Text>
             </View>
           ))}
-          {(loaded.suggestions ?? []).length === 0 ? <Text style={s.muted}>Nothing needs your attention right now.</Text> : null}
+          {(loaded.overviewSuggestions ?? loaded.suggestions ?? []).length === 0 ? <Text style={s.muted}>Nothing needs your attention right now.</Text> : null}
           {footer}
         </Page>
       ) : null}

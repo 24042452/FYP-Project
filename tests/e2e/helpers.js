@@ -120,3 +120,25 @@ export async function resetMarketingAdditions(email) {
     await conn.end()
   }
 }
+
+/**
+ * The id of one outlet of the business a login belongs to (read with the admin database user).
+ * @param {string} email
+ * @returns {Promise<string>}
+ */
+export async function outletIdOf(email) {
+  const url = process.env.DATABASE_ADMIN_URL
+  if (!url) throw new Error('DATABASE_ADMIN_URL is not set (it comes from .env.local)')
+  const conn = await mysql.createConnection(url)
+  try {
+    const [rows] = await conn.query(
+      `SELECT o.outlet_id AS id FROM outlets o JOIN merchant_users mu ON mu.merchant_id = o.merchant_id JOIN users u ON u.user_id = mu.user_id
+        WHERE u.email = ? ORDER BY o.name LIMIT 1`,
+      [email],
+    )
+    if (!rows[0]) throw new Error(`No outlet found for ${email}. Run npm run seed first.`)
+    return rows[0].id
+  } finally {
+    await conn.end()
+  }
+}

@@ -17,13 +17,12 @@ import { insightsFileName, periodText } from '@/lib/export/insights-content'
 import { buildInsightsWorkbook } from '@/lib/export/insights-xlsx'
 import { renderInsightsPdf } from '@/lib/export/insights-pdf'
 import { formatWhen } from '@/lib/transactions/format'
+import { FIRST_REPORT_MONTH } from '@/lib/reports/months'
 
 export const runtime = 'nodejs'
 
 const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 const MAX_DAYS = 93
-/** The first month with data (as on the Reports page). */
-const FIRST_REPORT_MONTH = '2026-05'
 
 const noStore = { 'Cache-Control': 'private, no-store' }
 const fail = (/** @type {number} */ status, /** @type {string} */ text) => new Response(text, { status, headers: noStore })

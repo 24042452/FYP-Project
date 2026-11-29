@@ -44,7 +44,7 @@ export function CompareBars({ bars, labels, ariaLabel, testId, height = 220 }) {
   return (
     <div data-testid={testId}>
       <Legend testId="compare-legend" items={[{ label: labels.this, colour: THIS_COLOUR }, { label: labels.before, colour: BEFORE_COLOUR }]} />
-      <div style={{ height }} className="mt-2 w-full">
+      <div style={{ height }} className="mt-2 w-full" aria-hidden="true">
         <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 320, height }}>
           <BarChart data={data} margin={{ top: 8, right: 4, left: 0, bottom: 0 }} barCategoryGap={many ? '12%' : '22%'} barGap={2} accessibilityLayer={false}>
             <CartesianGrid vertical={false} stroke="#EEF2F7" />

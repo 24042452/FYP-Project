@@ -18,9 +18,9 @@ describe('buildOverviewModel: Day', () => {
 
   it('compares today so far with last Sunday up to the same hour', () => {
     expect(m.intake.grossCents).toBe(8000)
-    expect(m.intake.change.text).toBe('▲ 11.1%') // 8 x 1000 vs 8 x 900
+    expect(m.intake.change.text).toBe('▲ 18.5%') // 8 x 1000 vs 7 x 900 + half of 3 pm (it is 3:30)
     expect(m.intake.count).toBe(8)
-    expect(m.intake.beforeCents).toBe(7200)
+    expect(m.intake.beforeCents).toBe(6750)
     expect(m.intake.beforeLabel).toBe('Last Sunday')
   })
 
@@ -93,12 +93,12 @@ describe('buildOverviewModel: today is part of the week and month', () => {
   it('compares this week so far with last week up to the same hour today', () => {
     const m = buildOverviewModel({
       period: 'week', nowIso: now,
-      todayHours: [{ hour: 8, grossCents: 1000, successes: 2, feeCents: 10 }, { hour: 9, grossCents: 1000, successes: 2, feeCents: 10 }],
+      todayHours: [{ hour: 8, grossCents: 1000, successes: 2, feeCents: 10 }, { hour: 9, grossCents: 500, successes: 1, feeCents: 5 }],
       beforeHours: lastMondayHours, prevLastDayHours: lastMondayHours, todayRows: [],
-      currRows: [row('2026-11-30', 'nets_qr', 2000, 4, 0, 20)], prevRows: lastMondayRows, prevFullRows: lastMondayRows,
+      currRows: [row('2026-11-30', 'nets_qr', 1500, 3, 0, 15)], prevRows: lastMondayRows, prevFullRows: lastMondayRows,
     })
-    // Last Monday up to 9:59 am = $20, the same as today so far: no change, not "▼ 66.7%".
-    expect(m.compare.tiles.sales).toMatchObject({ cents: 2000, change: { text: 'No change' } })
+    // Last Monday to 9:30 am = $10 + half of $10 = $15, the same as today so far: no change, not "▼ 75%".
+    expect(m.compare.tiles.sales).toMatchObject({ cents: 1500, change: { text: 'No change' } })
     expect(m.compare.tiles.fees.change.text).toBe('No change')
     const mon = m.compare.bars.find((b) => b.label === 'Mon')
     expect(mon.tip).toContain('so far')
@@ -110,10 +110,34 @@ describe('buildOverviewModel: today is part of the week and month', () => {
       period: 'month', nowIso: now, todayHours: [{ hour: 9, grossCents: 1000, successes: 2, feeCents: 10 }], beforeHours: [],
       prevLastDayHours: [{ hour: 9, grossCents: 1000, successes: 2, feeCents: 10 }, { hour: 15, grossCents: 9000, successes: 9, feeCents: 90 }],
       todayRows: [],
-      currRows: [row('2026-11-01', 'nets_qr', 5000, 5), row('2026-11-30', 'nets_qr', 1000, 2)],
+      currRows: [row('2026-11-01', 'nets_qr', 5000, 5), row('2026-11-30', 'nets_qr', 500, 1)],
       prevRows: [row('2026-10-01', 'nets_qr', 5000, 5), row('2026-10-30', 'nets_qr', 10000, 11)],
       prevFullRows: [row('2026-10-01', 'nets_qr', 5000, 5), row('2026-10-30', 'nets_qr', 10000, 11)],
     })
-    expect(m.compare.tiles.sales).toMatchObject({ cents: 6000, change: { text: 'No change' } })
+    expect(m.compare.tiles.sales).toMatchObject({ cents: 5500, change: { text: 'No change' } })
+  })
+})
+
+describe('small fixes', () => {
+  it('counts only the minutes so far of the current hour last week (no part-hour bias)', () => {
+    // 09:30 today: last week's 9 am hour counts half.
+    const m = buildOverviewModel({
+      period: 'day', nowIso: '2026-11-29T01:30:00Z',
+      todayHours: [{ hour: 9, grossCents: 500, successes: 1, feeCents: 5 }],
+      beforeHours: [{ hour: 8, grossCents: 1000, successes: 2, feeCents: 10 }, { hour: 9, grossCents: 1000, successes: 2, feeCents: 10 }],
+      todayRows: [], currRows: [], prevRows: [], prevFullRows: [],
+    })
+    expect(m.intake.beforeCents).toBe(1500)
+  })
+
+  it("names last month's own days in the 29-to-end week, and keeps them when this month is shorter", () => {
+    const nov = buildOverviewModel({ mode: 'month', month: '2026-11', period: 'month', todayHours: [], beforeHours: [], todayRows: [], currRows: [], prevRows: [row('2026-10-31', 'card', 700)], prevFullRows: [] })
+    const last = nov.compare.bars.at(-1)
+    expect(last).toMatchObject({ label: '29–30', beforeCents: 700 })
+    expect(last.tip).toContain('October 29–31')
+    const feb = buildOverviewModel({ mode: 'month', month: '2027-02', period: 'month', todayHours: [], beforeHours: [], todayRows: [], currRows: [], prevRows: [row('2027-01-30', 'card', 900)], prevFullRows: [] })
+    expect(feb.compare.bars.map((b) => b.label)).toEqual(['1–7', '8–14', '15–21', '22–28', '29–31'])
+    expect(feb.compare.bars.at(-1)).toMatchObject({ thisCents: 0, beforeCents: 900 })
+    expect(feb.compare.bars.at(-1).tip).toContain('February has no days 29–31')
   })
 })

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { DEMO_PASSWORD, loginWithForm } from './helpers.js'
+import { DEMO_PASSWORD, loginWithForm, outletIdOf } from './helpers.js'
 
 test('TC-INS-01: Sales patterns shows findings and the charts, and the range can be changed', async ({ page }) => {
   await loginWithForm(page, 'hawker@demo.local')
@@ -164,4 +164,36 @@ test('TC-INS-08b: the monthly report is for whole-business logins only', async (
   await page.context().clearCookies()
   await loginWithForm(page, 'retail@demo.local')
   expect((await page.request.get('/api/export/insights?scope=full&month=2031-01&format=pdf')).status()).toBe(400)
+})
+
+test('TC-INS-09: the heat map is one stop for the keyboard, moved with the arrow keys', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'keyboard checked on desktop')
+  await loginWithForm(page, 'hawker@demo.local')
+  await page.goto('/insights?tab=patterns')
+  const grid = page.getByTestId('heat-grid')
+  await expect(grid.locator('button[tabindex="0"]')).toHaveCount(1)
+  await grid.locator('button[tabindex="0"]').focus()
+  await expect(grid.getByText(/^Mon /)).toBeVisible()
+  await page.keyboard.press('ArrowDown')
+  await expect(grid.getByText(/^Tue /)).toBeVisible()
+  await page.keyboard.press('ArrowRight')
+  await expect(grid.locator('button[tabindex="0"]')).toBeFocused()
+  // The comparison chart's drawing is hidden from screen readers, which read its list instead (like the other charts).
+  await page.goto('/insights')
+  await expect(page.getByTestId('chart-compare').locator('[aria-hidden="true"] svg').first()).toBeAttached()
+})
+
+test("TC-INS-10: a download ignores an outlet cookie that belongs to another business", async ({ page, context, baseURL }) => {
+  const foreign = await outletIdOf('kopi.east@demo.local')
+  await loginWithForm(page, 'retail@demo.local')
+  await context.addCookies([{ name: 'portal_outlet', value: foreign, url: baseURL }])
+  const res = await page.request.get('/api/export/insights?scope=tab&tab=overview&format=xlsx')
+  expect(res.status()).toBe(200)
+  const ExcelJS = (await import('exceljs')).default
+  const wb = new ExcelJS.Workbook()
+  await wb.xlsx.load(await res.body())
+  const about = JSON.stringify(wb.getWorksheet('About this file').getSheetValues())
+  expect(about).toContain('Tan & Sons')
+  expect(about).toContain('All outlets')
+  expect(about).not.toMatch(/Kopi|KC East/)
 })

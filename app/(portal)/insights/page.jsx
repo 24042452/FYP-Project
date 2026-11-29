@@ -30,11 +30,9 @@ export default async function InsightsPage({ searchParams }) {
   const { selected } = await getSelectedOutlet(merchant)
   const outletId = selected?.id ?? null
 
-  const asked = parseTab(first(sp?.tab))
-  const loaded = await loadInsights({ merchant, outletId, tab: asked, period, range, nowIso: new Date().toISOString() })
-  // Outlets needs several outlets and none picked; otherwise the page shows Overview.
-  const tab = asked === 'outlets' && !loaded.showOutlets ? 'overview' : asked
-  const data = tab === asked ? loaded : await loadInsights({ merchant, outletId, tab, period, range, nowIso: new Date().toISOString() })
+  // Outlets needs several outlets and none picked; otherwise the loader gives Overview (`data.tab`).
+  const data = await loadInsights({ merchant, outletId, tab: parseTab(first(sp?.tab)), period, range, nowIso: new Date().toISOString(), fallback: true })
+  const tab = data.tab
 
   return (
     <div className="flex flex-col gap-5 sm:gap-6">

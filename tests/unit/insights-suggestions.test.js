@@ -94,3 +94,16 @@ describe('tagOutlet', () => {
     expect(tagOutlet({ grossCents: 500, attempts: 3, failed: 0 }, 0)).toEqual({ tag: null, why: null })
   })
 })
+
+describe('small fixes', () => {
+  it('refunds_rising: counts refunds starting from none, and measures the rise by amount like the Payments tab', () => {
+    expect(one({ refunds: { curr: { count: 20, cents: 9000 }, prev: { count: 0, cents: 0 } } }, 'refunds_rising')).toMatchObject({ title: 'Refunds have started: 20 so far' })
+    expect(ids({ refunds: { curr: { count: 6, cents: 5000 }, prev: { count: 3, cents: 4500 } } })).not.toContain('refunds_rising') // +100% by count, +11% by amount
+    expect(one({ refunds: { curr: { count: 5, cents: 6000 }, prev: { count: 5, cents: 4000 } } }, 'refunds_rising').title).toBe('Refunds are up 50%')
+  })
+
+  it('fees_rising: says where the rise came from without claiming why', () => {
+    const fees = { curr: 1100, prev: 1000, salesCurr: 10500, salesPrev: 10000, topChannelLabel: 'Cards' }
+    expect(one({ fees }, 'fees_rising').text).toBe('Sales changed by +5%. Most of the rise in fees came from Cards.')
+  })
+})

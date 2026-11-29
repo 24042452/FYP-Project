@@ -5,10 +5,10 @@ import { addMonths, monthEnd, monthStart, sgtDate } from '@/lib/dates'
 import { monthName } from '@/lib/recon/reconcile'
 import { Panel } from '@/components/dashboard/Panel'
 import { MerchantWideNote } from '@/components/layout/MerchantWideNote'
+import { FIRST_REPORT_MONTH } from '@/lib/reports/months'
 
 export const metadata = { title: 'Reports · Merchant Portal' }
 
-const FIRST_MONTH = '2026-05'
 const linkBtn =
   'inline-flex min-h-11 items-center justify-center rounded-lg border border-line-strong bg-white px-4 text-[14px] font-semibold text-ink-2 no-underline hover:bg-page'
 
@@ -20,7 +20,7 @@ export default async function ReportsPage() {
 
   /** @type {string[]} */
   const months = []
-  for (let m = lastComplete; m >= FIRST_MONTH; m = addMonths(`${m}-01`, -1).slice(0, 7)) months.push(m)
+  for (let m = lastComplete; m >= FIRST_REPORT_MONTH; m = addMonths(`${m}-01`, -1).slice(0, 7)) months.push(m)
 
   return (
     <div className="flex flex-col gap-5 sm:gap-6">
