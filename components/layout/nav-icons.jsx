@@ -1,6 +1,6 @@
 import {
   House, Receipt, TrendingUp, Landmark, CircleCheck, FileText, ChartColumn, Undo2, Tag,
-  Megaphone, Banknote, Smartphone, Inbox, Building2, Plug, MessageCircle, Network,
+  Megaphone, Banknote, Smartphone, Inbox, Building2, Plug, MessageCircle, Network, Users,
 } from 'lucide-react'
 
 const ICONS = {
@@ -21,6 +21,7 @@ const ICONS = {
   plug: Plug,
   chat: MessageCircle,
   group: Network,
+  users: Users,
 }
 
 /** @param {{name: string, className?: string}} props */

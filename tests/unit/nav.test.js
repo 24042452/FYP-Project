@@ -18,7 +18,7 @@ describe('NAV', () => {
   it('marks exactly the MVP pages as built', () => {
     const built = items.filter((i) => i.built).map((i) => i.href).sort()
     expect(built).toEqual(
-      ['/', '/transactions', '/insights', '/settlements', '/reconciliation', '/invoices', '/reports', '/disputes', '/offers', '/campaigns'].sort(),
+      ['/', '/transactions', '/insights', '/settlements', '/reconciliation', '/invoices', '/reports', '/disputes', '/offers', '/campaigns', '/group-buys'].sort(),
     )
   })
 
@@ -68,7 +68,7 @@ describe('navFor', () => {
 
   it('gives a merchant owner every built page, and no group overview', () => {
     const n = navFor({ tier: 'merchant' })
-    expect(hrefs(n)).toEqual(['/', '/transactions', '/insights', '/settlements', '/reconciliation', '/invoices', '/reports', '/disputes', '/offers', '/campaigns'])
+    expect(hrefs(n)).toEqual(['/', '/transactions', '/insights', '/settlements', '/reconciliation', '/invoices', '/reports', '/disputes', '/offers', '/campaigns', '/group-buys'])
     expect(n.showAsk).toBe(true)
     expect(n.tabs.map((t) => t.href)).toEqual(['/', '/transactions', '/reconciliation', '/assistant'])
   })

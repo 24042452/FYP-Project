@@ -47,7 +47,7 @@ describe('canOpen', () => {
     expect(canOpen(o, '/transactions')).toBe(true)
     expect(canOpen(o, '/disputes')).toBe(true)
     expect(canOpen(o, '/disputes/files/abc')).toBe(true)
-    for (const p of ['/settlements', '/reconciliation', '/invoices/abc/pdf', '/reports', '/assistant', '/group']) {
+    for (const p of ['/settlements', '/reconciliation', '/invoices/abc/pdf', '/reports', '/assistant', '/group', '/group-buys']) {
       expect(canOpen(o, p)).toBe(false)
     }
   })
@@ -56,6 +56,8 @@ describe('canOpen', () => {
     expect(canOpen({ tier: 'hq' }, '/group')).toBe(true)
     expect(canOpen({ tier: 'merchant' }, '/group')).toBe(false)
     expect(canOpen({ tier: 'merchant' }, '/settlements')).toBe(true)
+    // Group Buys is a normal merchant page, not part of the HQ-only group overview.
+    expect(canOpen({ tier: 'merchant' }, '/group-buys')).toBe(true)
   })
 })
 
