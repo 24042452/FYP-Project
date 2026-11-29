@@ -82,6 +82,10 @@ Ids are `CHAR(36)` UUIDs. Money is `BIGINT` cents. Times are `DATETIME(3)` in UT
 | `users` | id, email (unique), password_hash, name, created_at, last_login_at |
 | `sessions` | id, user_id, token_hash (SHA-256, unique), expires_at, created_at |
 | `merchant_users` | merchant_id, user_id, role (owner/manager/cashier/accountant); primary key (merchant_id, user_id) |
+| `custom_promotions` | custom_promotion_id, merchant_id, title, code (unique per merchant), discount_type (percent/fixed/free_item), discount_value (percent, or cents), min_spend_cents, days ('0,1,2', Monday=0), start_time, end_time ('HH:MM', end exclusive), outlet_id (NULL = all outlets), status (active/paused/draft), redemptions, sales_cents, estimated_extra_cents, typical_spend_cents, is_sample, created_by, created_at (migration 0011) |
+| `group_buys` | group_buy_id, merchant_id, invite_token (random, unique; in the public invite link), title, flow (shared_cart/split_link), min_members, max_members, duration_minutes, reward (JSON), host_voucher_cents, status (open/locked/complete/failed), expires_at, locked_at, host_voucher_issued, voided_demo_payments, note, created_by, created_at (migration 0011) |
+| `group_buy_members` | group_buy_member_id, group_buy_id, merchant_id, name, is_host, active, access_token_hash (SHA-256 of the guest's own token; NULL for the host), payment_status (not_required/pending/paid/void), joined_at (migration 0011) |
+| `group_buy_items` | group_buy_item_id, group_buy_member_id, group_buy_id, merchant_id, title, amount_cents, created_at (migration 0011) |
 | `schema_migrations` | name, applied_at (maintained by `npm run migrate`) |
 
 Indexes: `transactions(merchant_id, created_at)`, `transactions(merchant_id, status, created_at)`, `settlements(merchant_id, business_date)`, `invoices(merchant_id, period)`.

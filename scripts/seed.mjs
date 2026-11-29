@@ -11,6 +11,7 @@ import { addDays, periodRange, sgtDate, sgtToIso } from '../lib/dates.js'
 import { offerEndsOn } from '../lib/offers/rules.js'
 import { outletSuits } from '../lib/promotions/catalogue.js'
 import { offerByKey, offerSuits } from '../lib/offers/catalogue.js'
+import { SAMPLE_CUSTOM_PROMOTIONS } from '../lib/promotions/custom.js'
 import { buildNudges } from '../lib/nudges/build.js'
 import { effectiveInvoiceStatus } from '../lib/invoices/status.js'
 import { loadFaq } from '../lib/assistant/kb.js'
@@ -247,6 +248,13 @@ async function seedMerchant(conn, demo, password, nowIso, today) {
     await conn.query('INSERT INTO offer_takeups (offer_takeup_id, merchant_id, offer_key, starts_on, ends_on, taken_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
       [takeupId, m, plan.offer.key, plan.offer.starts_on, plan.offer.ends_on, answeredBy, dt(sgtToIso(plan.offer.starts_on, 9, 0))])
     await bulk(conn, 'offer_takeup_outlets', ['offer_takeup_id', 'merchant_id', 'outlet_id'], plan.offer.outletIds.map((o) => [takeupId, m, o]))
+    // Promotions the merchant built themself: Samuel's 3 samples, at all outlets, with sample results.
+    await bulk(conn, 'custom_promotions',
+      ['custom_promotion_id', 'merchant_id', 'title', 'code', 'discount_type', 'discount_value', 'min_spend_cents', 'days', 'start_time', 'end_time',
+        'outlet_id', 'status', 'redemptions', 'sales_cents', 'estimated_extra_cents', 'typical_spend_cents', 'is_sample', 'created_by', 'created_at'],
+      SAMPLE_CUSTOM_PROMOTIONS.map((p, i) => [randomUUID(), m, p.title, p.code, p.discountType, p.value, p.minSpendCents, p.days.join(','),
+        p.startTime, p.endTime, null, p.status, p.redemptions, p.salesCents, p.estimatedExtraCents, p.typicalSpendCents, 1, answeredBy,
+        dt(sgtToIso(addDays(today, -30 + i), 9, 0))]))
     await conn.commit()
   } catch (err) {
     await conn.rollback()

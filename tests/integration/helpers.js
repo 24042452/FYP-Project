@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto'
 // Children first, so DELETE respects foreign keys.
 const TABLES = [
   'promotion_run_outlets', 'promotion_runs', 'offer_takeup_outlets', 'offer_takeups',
+  'custom_promotions', 'group_buy_items', 'group_buy_members', 'group_buys',
   'dispute_files', 'disputes', 'refunds',
   'recon_exceptions', 'recon_runs', 'notifications', 'invoice_lines', 'invoices',
   'transactions', 'settlements', 'terminals', 'outlets',

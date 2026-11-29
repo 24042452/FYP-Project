@@ -67,14 +67,21 @@ Refunds & disputes rows:
 | TC-PRO-05 | Role rules | Logged in as the accountant | Open Promotions | Everything visible, no Take up or Stop | e2e `promotions.spec.js` (server also refuses, integration) | Pass |
 | TC-OFF-01 | Take up an offer | Owner on Offers | Take up an offer at chosen outlets | Offer appears in Your offers | e2e `promotions.spec.js` | Pass |
 | TC-PRO-06 | Phone layout | 375px viewport, panel open | Open Promotions and the panel | No sideways scroll | e2e `promotions.spec.js` | Pass |
+| TC-VOU-01 | Voucher split preview | Ah Hock owner on Offers | Open the Voucher partners tab, pick Kopi Corner eVoucher, simulate an $80 bill | $25.00 from the voucher and $55.00 by NETS QR, shown as one sale | e2e `marketing-additions.spec.js` | Pass |
+| TC-OWN-01 | Create your own promotion | Ah Hock owner on Promotions > Your own | Create a promotion with a code, try a checkout, simulate a redemption, reload; try the same code again | Saved and still there after reload; redemptions go from 147 to 148; the second one says the code is in use | e2e `marketing-additions.spec.js` (rules, actions and isolation: unit and integration) | Pass |
+| TC-OWN-02 | Pause your own promotion | Owner on Your own | Pause "Spend $30, save $5" | Pill says Paused; button now says Activate | e2e `marketing-additions.spec.js` | Pass |
+| TC-GB-01 | Group Buy, split link | Owner creates a 2-person deal; a customer opens the invite link (no login) | Customer joins and simulates payment; owner marks the host payment | Group locks when full, then shows Demo complete with the host voucher | e2e `marketing-additions.spec.js` | Pass |
+| TC-GB-02 | Group Buy, shared cart | Owner creates a shared-cart deal | Customer joins and adds an item; owner locks and runs one checkout | Demo complete for both | e2e `marketing-additions.spec.js` | Pass |
+| TC-GB-03 | Group Buy, member leaves | 3-person minimum, 2 customers joined, locked | One pays, the other leaves | Discount removed (below the minimum), payment marks cleared; completes after the rest pay | e2e `marketing-additions.spec.js` | Pass |
+| TC-GB-04 | Group Buy access | Outlet manager; a browser with no login | Open /group-buys; call the invite API and the merchant API | Outlet manager sent Home; unknown invite 404; merchant API 401 | e2e `marketing-additions.spec.js` | Pass |
 
-## 4. Results (2026-11-24)
+## 4. Results (2026-11-29)
 
 | Suite | Command | Result |
 |---|---|---|
-| Unit (Vitest) | `npm test` | 47 files, 526 tests passed |
-| Integration (Vitest + MySQL 8, `nets_portal_test`) | `npm run test:integration` | 16 files, 183 tests passed |
-| End-to-end (Playwright, Microsoft Edge, desktop 1280x800 and iPhone 13) | `npm run test:e2e` | 93 passed, 15 skipped (tests that run on one viewport only, by design: desktop-only or phone-only), 108 total across desktop and iPhone 13, against `npm run build && npm start` |
+| Unit (Vitest) | `npm test` | 50 files, 562 tests passed |
+| Integration (Vitest + MySQL 8, `nets_portal_test`) | `npm run test:integration` | 18 files, 200 tests passed |
+| End-to-end (Playwright, Microsoft Edge, desktop 1280x800 and iPhone 13) | `npm run test:e2e` | 107 passed, 15 skipped (tests that run on one viewport only, by design: desktop-only or phone-only), 122 total across desktop and iPhone 13, against `npm run build && npm start` |
 | Lint | `npm run lint` | no problems |
 
 Not yet done: AI evaluation set against a live model, accessibility scan (axe), usability sessions, UAT. GitHub Actions (`.github/workflows/ci.yml`) runs lint, unit and integration tests; e2e is run locally only because it needs a seeded database and a browser.

@@ -25,6 +25,7 @@ export function middleware(request) {
 }
 
 export const config = {
-  // Everything except the login page, Next.js internals and files with an extension.
-  matcher: ['/((?!login|_next/|favicon\\.ico|.*\\..*).*)'],
+  // Everything except the login page, the public Group Buy invites and their API (checked by their own
+  // handlers), Next.js internals and files with an extension.
+  matcher: ['/((?!login|group-buy(?:/|$)|api/group-buys(?:/|$)|_next/|favicon\\.ico|.*\\..*).*)'],
 }

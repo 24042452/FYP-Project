@@ -43,6 +43,23 @@ Migration `0010`: `promotion_runs`, `promotion_run_outlets`, `offer_takeups`, `o
 - No bell alerts for offers or promotions.
 - Offers cannot be stopped; they end on their own date.
 
+## Your own promotions and Voucher partners (added by Samuel)
+Both pages have two tabs (layout option A, picked 29 Nov 2026). The first tab is everything above.
+
+### Promotions > Your own (`/campaigns?view=own`)
+- The merchant builds a promotion: **percent off, money off or a free item**, a minimum spend, the days and hours it applies (end time not included), a share code (made from the name when left empty) and the outlet (or all outlets). **Start promotion** saves it as active; **Save as draft** keeps it switched off.
+- **Your promotions** lists them with redemptions, sales with the offer, average spend and typical spend, **Copy code** and **Share on WhatsApp**. **Pause** and **Activate** switch one off and on.
+- **Try a checkout** checks a basket, day and time against the selected promotion ("Eligible: $4.00 off · customer pays $36.00", or why not). It starts on the first active promotion. **Simulate redemption** records one redemption on the server, which checks the rule again first.
+- Figures at the top: active promotions, redemptions, estimated extra sales (counts up; labelled as illustrative, not proof).
+- Saved in MySQL (`custom_promotions`, migration `0011`). Codes are unique per business (checked in a locked transaction). The seed gives each business Samuel's 3 samples with sample results: "Afternoon customer boost", "Spend $30, save $5" and "Free add-on with code" (paused).
+- Who: owner any promotion; outlet manager only at their own outlet (theirs are always made for their outlet, and they cannot pause an all-outlets one). Everyone else looks only. Checked on the server in `app/(portal)/campaigns/custom-actions.js`.
+- Code: rules `lib/promotions/custom.js` (`applyPromotion`, `validateCustomPromotion`), data `lib/data/customPromotions.js`, components `components/promotions/custom/`.
+
+### Offers > Voucher partners (`/offers?view=vouchers`)
+- Two made-up issuer connections ("CitySquare Mall Gift Card" with a $50 sample balance, "Kopi Corner eVoucher" with $25). Picking one sets the balance in the split-payment example.
+- **Try a split-payment example:** bill total, voucher balance, and NETS QR or NETS card for the rest. With $80 and the Kopi Corner voucher it shows $25.00 from the voucher plus $55.00 by NETS QR, as one sale with two tender lines.
+- Front end only (`components/offers/VoucherSplit.jsx`): nothing is saved, no issuer is called, no card or QR is collected.
+
 ## Assumptions to confirm with NETS
 - **4 weeks** as the fixed length of a promotion.
 - How NETS would actually show a promotion to customers when they pay.
@@ -51,3 +68,4 @@ Migration `0010`: `promotion_runs`, `promotion_run_outlets`, `offer_takeups`, `o
 ## Tests
 - Unit and integration: catalogues, status and eligibility rules, answer sentences, results maths, isolation for every data function, outlet manager scope, overlap refused (including a race), stop rules, results use only the run's outlets, payment type, days and hours
 - End-to-end `tests/e2e/promotions.spec.js`: TC-PRO-01 owner takes up a promotion at all outlets; TC-PRO-02 busy and unsuitable outlets disabled, clicking outside starts nothing; TC-PRO-03 stop a running and a scheduled promotion; TC-PRO-04 outlet manager sees only their outlet; TC-PRO-05 accountant looks only; TC-OFF-01 owner takes up an offer; TC-PRO-06 no sideways scroll with the panel open (phone)
+- Your own and Voucher partners: unit `tests/unit/custom-promotions.test.js` (Samuel's rule tests plus form checks, wording, outlet manager rule) and `custom-promotions-actions.test.js`; integration `tests/integration/custom-promotions.test.js` (saving, unique codes, outlet scope, isolation, redemptions); end-to-end `tests/e2e/marketing-additions.spec.js` TC-VOU-01 split preview, TC-OWN-01 create, try, simulate and reload, TC-OWN-02 pause
