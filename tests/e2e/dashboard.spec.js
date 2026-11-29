@@ -12,10 +12,10 @@ test('TC-DASH-01: Home shows a headline and no NaN anywhere', async ({ page }) =
   }
 })
 
-test('TC-MOB-01: no sideways scrolling at 375px on Home, Payments, Check-up and Assistant', async ({ page }) => {
+test('TC-MOB-01: no sideways scrolling at 375px on Home, Payments, Check-up, Assistant and every Insights tab', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
   await loginWithForm(page, 'retail@demo.local')
-  for (const path of ['/', '/transactions', '/reconciliation', '/assistant']) {
+  for (const path of ['/', '/transactions', '/reconciliation', '/assistant', '/insights', '/insights?tab=patterns', '/insights?tab=payments', '/insights?tab=outlets']) {
     await page.goto(path)
     await page.waitForLoadState('networkidle')
     const { scrollWidth, innerWidth } = await page.evaluate(() => ({

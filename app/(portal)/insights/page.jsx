@@ -4,6 +4,7 @@ import { getSelectedOutlet } from '@/lib/outlets/server'
 import { parseRange } from '@/lib/insights/model'
 import { parsePeriod } from '@/lib/insights/periods'
 import { loadInsights, parseTab } from '@/lib/insights/load'
+import { tabHasData } from '@/lib/insights/empty'
 import { InsightTabs } from '@/components/insights/InsightTabs'
 import { OverviewTab } from '@/components/insights/OverviewTab'
 import { PatternsTab } from '@/components/insights/PatternsTab'
@@ -59,18 +60,15 @@ export default async function InsightsPage({ searchParams }) {
       />
 
       <SwitchFx fxKey={`${tab}|${period}|${range}|${outletId ?? 'all'}`} variant="panels" className="flex flex-col gap-5 sm:gap-6">
-        {tab === 'overview' ? <OverviewTab model={data.overview} suggestions={data.suggestions} period={period} range={range} /> : null}
-        {tab === 'patterns' ? (
-          data.patterns.hasData ? (
-            <PatternsTab model={data.patterns} suggestions={data.suggestions} />
-          ) : (
-            <Panel title="Not enough sales yet">
-              <EmptyState>Once you have a few weeks of sales, we&apos;ll show your best days, busiest hours and more here.</EmptyState>
-            </Panel>
-          )
+        {!tabHasData(tab, data) ? (
+          <Panel title="Not enough sales yet">
+            <EmptyState>Once you have a few weeks of sales, we&apos;ll show your best days, busiest hours and more here.</EmptyState>
+          </Panel>
         ) : null}
-        {tab === 'outlets' ? <OutletsTab model={data.outlets} suggestions={data.suggestions} /> : null}
-        {tab === 'payments' ? <PaymentsTab model={data.payments} suggestions={data.suggestions} /> : null}
+        {tab === 'overview' ? <OverviewTab model={data.overview} suggestions={data.suggestions} period={period} range={range} /> : null}
+        {tab === 'patterns' && tabHasData(tab, data) ? <PatternsTab model={data.patterns} suggestions={data.suggestions} /> : null}
+        {tab === 'outlets' && tabHasData(tab, data) ? <OutletsTab model={data.outlets} suggestions={data.suggestions} /> : null}
+        {tab === 'payments' && tabHasData(tab, data) ? <PaymentsTab model={data.payments} suggestions={data.suggestions} /> : null}
       </SwitchFx>
     </div>
   )

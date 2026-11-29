@@ -83,3 +83,37 @@ describe('buildOverviewModel: empty and month mode', () => {
     expect(m.compare.tiles.sales.change.text).toBe('New')
   })
 })
+
+describe('buildOverviewModel: today is part of the week and month', () => {
+  // Monday 30 Nov 2026, 09:30 in Singapore: only 9 am has sales so far today.
+  const now = '2026-11-30T01:30:00Z'
+  const lastMondayHours = [8, 9, 10, 11, 12, 13].map((h) => ({ hour: h, grossCents: 1000, successes: 2, feeCents: 10 }))
+  const lastMondayRows = [row('2026-11-23', 'nets_qr', 6000, 12, 0, 60)]
+
+  it('compares this week so far with last week up to the same hour today', () => {
+    const m = buildOverviewModel({
+      period: 'week', nowIso: now,
+      todayHours: [{ hour: 8, grossCents: 1000, successes: 2, feeCents: 10 }, { hour: 9, grossCents: 1000, successes: 2, feeCents: 10 }],
+      beforeHours: lastMondayHours, prevLastDayHours: lastMondayHours, todayRows: [],
+      currRows: [row('2026-11-30', 'nets_qr', 2000, 4, 0, 20)], prevRows: lastMondayRows, prevFullRows: lastMondayRows,
+    })
+    // Last Monday up to 9:59 am = $20, the same as today so far: no change, not "▼ 66.7%".
+    expect(m.compare.tiles.sales).toMatchObject({ cents: 2000, change: { text: 'No change' } })
+    expect(m.compare.tiles.fees.change.text).toBe('No change')
+    const mon = m.compare.bars.find((b) => b.label === 'Mon')
+    expect(mon.tip).toContain('so far')
+    expect(mon.tip).not.toMatch(/[▲▼]/)
+  })
+
+  it('does the same for the month when last month has the same day', () => {
+    const m = buildOverviewModel({
+      period: 'month', nowIso: now, todayHours: [{ hour: 9, grossCents: 1000, successes: 2, feeCents: 10 }], beforeHours: [],
+      prevLastDayHours: [{ hour: 9, grossCents: 1000, successes: 2, feeCents: 10 }, { hour: 15, grossCents: 9000, successes: 9, feeCents: 90 }],
+      todayRows: [],
+      currRows: [row('2026-11-01', 'nets_qr', 5000, 5), row('2026-11-30', 'nets_qr', 1000, 2)],
+      prevRows: [row('2026-10-01', 'nets_qr', 5000, 5), row('2026-10-30', 'nets_qr', 10000, 11)],
+      prevFullRows: [row('2026-10-01', 'nets_qr', 5000, 5), row('2026-10-30', 'nets_qr', 10000, 11)],
+    })
+    expect(m.compare.tiles.sales).toMatchObject({ cents: 6000, change: { text: 'No change' } })
+  })
+})

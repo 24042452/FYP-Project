@@ -19,6 +19,7 @@ beforeAll(async () => {
   for (const [id, merchant, outlet, at] of [
     [randomUUID(), M, A, '2026-11-29 02:00:00.000'], // 10:00 today
     [randomUUID(), M, B, '2026-11-22 02:00:00.000'], // last Sunday 10:00
+    [randomUUID(), M, B, '2026-11-22 12:00:00.000'], // last Sunday 20:00 (later than "now" today)
     [randomUUID(), M, A, '2026-10-15 04:00:00.000'],
     [randomUUID(), SOLO, S, '2026-11-29 02:00:00.000'],
   ]) {
@@ -38,6 +39,11 @@ describe('loadInsights', () => {
     expect(r.patterns).toBeUndefined()
     expect(Array.isArray(r.suggestions)).toBe(true)
     expect(r.showOutlets).toBe(true)
+  })
+
+  it('compares this week with last week only up to the same hour today', async () => {
+    const r = await loadInsights({ merchant: merchant(M), outletId: null, tab: 'overview', period: 'week', range: '3m', nowIso: NOW })
+    expect(r.overview.compare.tiles.sales).toMatchObject({ cents: 2000, change: { text: 'No change' } })
   })
 
   it('has no Outlets tab for one outlet, or when an outlet is picked', async () => {
