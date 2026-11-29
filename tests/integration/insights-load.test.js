@@ -1,0 +1,56 @@
+import { beforeAll, describe, expect, it } from 'vitest'
+import { randomUUID } from 'node:crypto'
+import { adminExecute, insertFixture, resetTestDb } from './helpers.js'
+import { loadInsights } from '../../lib/insights/load.js'
+
+// The shared loader (page and downloads): what each tab loads, and when the Outlets tab applies.
+
+const M = randomUUID()
+const SOLO = randomUUID()
+const A = randomUUID()
+const B = randomUUID()
+const S = randomUUID()
+const NOW = '2026-11-29T07:30:00Z' // Sun 29 Nov, 15:30 Singapore
+
+beforeAll(async () => {
+  await resetTestDb()
+  await insertFixture({ merchants: [{ id: M }, { id: SOLO }] })
+  await adminExecute(`INSERT INTO outlets (outlet_id, merchant_id, name) VALUES (?, ?, 'Alpha'), (?, ?, 'Beta'), (?, ?, 'Only')`, [A, M, B, M, S, SOLO])
+  for (const [id, merchant, outlet, at] of [
+    [randomUUID(), M, A, '2026-11-29 02:00:00.000'], // 10:00 today
+    [randomUUID(), M, B, '2026-11-22 02:00:00.000'], // last Sunday 10:00
+    [randomUUID(), M, A, '2026-10-15 04:00:00.000'],
+    [randomUUID(), SOLO, S, '2026-11-29 02:00:00.000'],
+  ]) {
+    await adminExecute(
+      `INSERT INTO transactions (transaction_id, merchant_id, outlet_id, channel, status, amount_cents, fee_cents, created_at) VALUES (?, ?, ?, 'nets_qr', 'success', 2000, 20, ?)`,
+      [id, merchant, outlet, at],
+    )
+  }
+})
+
+const merchant = (id) => ({ id, tradingName: 'Test', category: 'F&B', role: 'owner', tier: 'merchant', outletId: null })
+
+describe('loadInsights', () => {
+  it('loads the Overview and suggestions, not the other tabs', async () => {
+    const r = await loadInsights({ merchant: merchant(M), outletId: null, tab: 'overview', period: 'day', range: '3m', nowIso: NOW })
+    expect(r.overview.intake).toMatchObject({ grossCents: 2000, change: { text: 'No change' } })
+    expect(r.patterns).toBeUndefined()
+    expect(Array.isArray(r.suggestions)).toBe(true)
+    expect(r.showOutlets).toBe(true)
+  })
+
+  it('has no Outlets tab for one outlet, or when an outlet is picked', async () => {
+    expect((await loadInsights({ merchant: merchant(SOLO), outletId: null, tab: 'overview', period: 'day', range: '3m', nowIso: NOW })).showOutlets).toBe(false)
+    const picked = await loadInsights({ merchant: merchant(M), outletId: A, tab: 'overview', period: 'day', range: '3m', nowIso: NOW })
+    expect(picked.showOutlets).toBe(false)
+    expect(picked.overview.intake.grossCents).toBe(2000)
+  })
+
+  it('uses a whole finished month for Reports, for all outlets', async () => {
+    const r = await loadInsights({ merchant: merchant(M), outletId: A, tab: 'overview', period: 'month', range: '3m', nowIso: NOW, month: '2026-10' })
+    expect(r.overview.intake).toBeNull()
+    expect(r.overview.compare.tiles.sales.cents).toBe(2000)
+    expect(r.suggestions.some((s) => s.id === 'month_on_track')).toBe(false)
+  })
+})
