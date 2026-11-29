@@ -47,6 +47,14 @@ describe('loadInsights', () => {
     expect(picked.overview.intake.grossCents).toBe(2000)
   })
 
+  it('loads Sales patterns with the heat map and this month\'s estimate', async () => {
+    const r = await loadInsights({ merchant: merchant(M), outletId: null, tab: 'patterns', period: 'day', range: '3m', nowIso: NOW })
+    expect(r.overview).toBeUndefined()
+    expect(Array.isArray(r.patterns.heat.cells)).toBe(true)
+    expect(r.patterns.estimate).toMatchObject({ label: 'Estimate, not a promise' })
+    expect(r.patterns.findings).toBeDefined()
+  })
+
   it('uses a whole finished month for Reports, for all outlets', async () => {
     const r = await loadInsights({ merchant: merchant(M), outletId: A, tab: 'overview', period: 'month', range: '3m', nowIso: NOW, month: '2026-10' })
     expect(r.overview.intake).toBeNull()

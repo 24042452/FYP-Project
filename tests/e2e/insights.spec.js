@@ -9,7 +9,12 @@ test('TC-INS-01: Sales patterns shows findings and the charts, and the range can
   const findings = page.getByTestId('insight-findings')
   await expect(findings.getByText(/best days?$/).first()).toBeVisible()
   await expect(findings.getByText(/is your rush/)).toBeVisible()
-  for (const id of ['chart-months', 'chart-days', 'chart-hours']) await expect(page.getByTestId(id).locator('svg').first()).toBeVisible()
+  for (const id of ['chart-months', 'chart-days', 'chart-hours', 'chart-avg-spend']) await expect(page.getByTestId(id).locator('svg').first()).toBeVisible()
+  const grid = page.getByTestId('heat-grid')
+  for (const d of ['Mon', 'Sun']) await expect(grid.getByRole('rowheader', { name: d })).toBeVisible()
+  await grid.getByRole('button').first().click()
+  await expect(grid.getByText(/^Mon .+: (\$[\d,]+ on average|no sales)$/)).toBeVisible()
+  await expect(page.getByText(/Dashed bar: estimate for/)).toBeVisible()
   // One stall: no outlet comparison.
   await expect(page.getByRole('heading', { name: /Sales by outlet/ })).toHaveCount(0)
 

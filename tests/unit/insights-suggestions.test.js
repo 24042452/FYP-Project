@@ -67,7 +67,9 @@ describe('buildSuggestions', () => {
   })
 
   it('month_on_track: 5% or more either way against last month', () => {
-    expect(one({ monthTrack: { estimateCents: 105000, lastMonthCents: 100000, lastMonthName: 'October' } }, 'month_on_track').text).toContain('October')
+    const track = one({ monthTrack: { estimateCents: 16104321, lastMonthCents: 15000000, lastMonthName: 'October' } }, 'month_on_track')
+    expect(track.text).toContain('October')
+    expect(track.title).toBe('On track for about $161,000 this month')
     expect(ids({ monthTrack: { estimateCents: 95000, lastMonthCents: 100000, lastMonthName: 'October' } })).toContain('month_on_track')
     expect(ids({ monthTrack: { estimateCents: 104000, lastMonthCents: 100000, lastMonthName: 'October' } })).not.toContain('month_on_track')
   })
