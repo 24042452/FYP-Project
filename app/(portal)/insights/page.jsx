@@ -8,6 +8,7 @@ import { InsightTabs } from '@/components/insights/InsightTabs'
 import { OverviewTab } from '@/components/insights/OverviewTab'
 import { PatternsTab } from '@/components/insights/PatternsTab'
 import { OutletsTab } from '@/components/insights/OutletsTab'
+import { PaymentsTab } from '@/components/insights/PaymentsTab'
 import { RangeNav } from '@/components/insights/RangeNav'
 import { SwitchFx } from '@/components/dashboard/SwitchFx'
 import { Panel, EmptyState } from '@/components/dashboard/Panel'
@@ -57,11 +58,7 @@ export default async function InsightsPage({ searchParams }) {
           )
         ) : null}
         {tab === 'outlets' ? <OutletsTab model={data.outlets} suggestions={data.suggestions} /> : null}
-        {tab === 'payments' ? (
-          <Panel title="Coming in this release">
-            <EmptyState>This part of Insights is being built.</EmptyState>
-          </Panel>
-        ) : null}
+        {tab === 'payments' ? <PaymentsTab model={data.payments} suggestions={data.suggestions} /> : null}
       </SwitchFx>
     </div>
   )

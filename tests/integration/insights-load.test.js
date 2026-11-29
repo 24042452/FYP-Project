@@ -55,6 +55,13 @@ describe('loadInsights', () => {
     expect(r.patterns.findings).toBeDefined()
   })
 
+  it('loads the Payments tab', async () => {
+    const r = await loadInsights({ merchant: merchant(M), outletId: null, tab: 'payments', period: 'day', range: '3m', nowIso: NOW })
+    expect(r.payments.mix[0]).toMatchObject({ channel: 'nets_qr', pct: 100 })
+    expect(r.payments.fees[0]).toMatchObject({ channel: 'nets_qr', pctOfSales: 1 })
+    expect(r.payments.refunds).toMatchObject({ count: 0, cents: 0 })
+  })
+
   it('loads the Outlets tab only when it applies', async () => {
     const r = await loadInsights({ merchant: merchant(M), outletId: null, tab: 'outlets', period: 'day', range: '3m', nowIso: NOW })
     expect(r.outlets.rows.map((o) => o.name).sort()).toEqual(['Alpha', 'Beta'])

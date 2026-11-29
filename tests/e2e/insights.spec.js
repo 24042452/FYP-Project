@@ -89,3 +89,16 @@ test('TC-INS-05: Outlets is only for a business with several outlets', async ({ 
   await page.goto('/insights')
   await expect(page.getByRole('navigation', { name: 'Insights sections' }).getByRole('link', { name: 'Outlets' })).toBeVisible()
 })
+
+test('TC-INS-06: Payments shows how customers pay over time and links to the failed payments', async ({ page }) => {
+  await loginWithForm(page, 'retail@demo.local')
+  await page.goto('/insights?tab=payments')
+  await expect(page.getByRole('heading', { name: /How customers pay/ }).first()).toBeVisible()
+  const legend = page.getByTestId('mix-legend')
+  for (const name of ['NETS QR', 'Cards']) await expect(legend.getByText(name, { exact: true })).toBeVisible()
+  await expect(page.getByTestId('chart-mix-weeks').locator('svg').first()).toBeVisible()
+  await expect(page.getByTestId('fee-rows')).toContainText('% of sales')
+  await expect(page.getByRole('heading', { name: 'Refunds' })).toBeVisible()
+  await page.getByRole('link', { name: 'See failed payments' }).click()
+  await page.waitForURL('**/transactions?status=failed')
+})
