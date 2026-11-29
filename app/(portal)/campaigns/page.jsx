@@ -2,17 +2,83 @@ import { requirePage } from '@/lib/data/merchant'
 import { getSelectedOutlet } from '@/lib/outlets/server'
 import { listOutlets } from '@/lib/data/outlets'
 import { getPromotionSales, listPromotionRuns } from '@/lib/data/promotions'
+import { listCustomPromotions } from '@/lib/data/customPromotions'
 import { sgtDate } from '@/lib/dates'
 import { buildPromotionsPage, resultsPlan } from '@/lib/promotions/view'
+import { canTakeUp } from '@/lib/promotions/rules'
+import { canChangeCustom } from '@/lib/promotions/custom'
 import { PromotionsBoard } from '@/components/promotions/PromotionsBoard'
 import { ResultsTable } from '@/components/promotions/ResultsTable'
+import { PageTabs } from '@/components/promotions/custom/PageTabs'
+import { CreatePromotionForm, CustomList, CustomStats, UnderstandResults } from '@/components/promotions/custom/CustomPromotions'
+import { Panel } from '@/components/dashboard/Panel'
 
 export const metadata = { title: 'Promotions · Merchant Portal' }
 
-export default async function PromotionsPage() {
+/** @param {{own: boolean}} props */
+function Tabs({ own }) {
+  return (
+    <PageTabs
+      label="Kinds of promotion"
+      tabs={[
+        { href: '/campaigns', label: 'Ready-made by NETS', current: !own },
+        { href: '/campaigns?view=own', label: 'Your own', current: own },
+      ]}
+    />
+  )
+}
+
+/**
+ * The "Your own" tab: promotions the merchant builds themself (Samuel's builder). The list and checkout tester
+ * on the left, the Create a promotion form on the right (stacked on phones).
+ * @param {{merchant: Awaited<ReturnType<typeof requirePage>>}} props
+ */
+async function OwnPromotionsTab({ merchant }) {
+  const [custom, outlets] = await Promise.all([
+    listCustomPromotions(merchant.id, { outletId: merchant.outletId ?? null }),
+    listOutlets(merchant.id),
+  ])
+  const canAct = canTakeUp(merchant)
+  const rows = custom.map((p) => ({ ...p, canChange: canChangeCustom(merchant, p) }))
+  const mine = (merchant.outletId ? outlets.filter((o) => o.id === merchant.outletId) : outlets).map((o) => ({ id: o.id, name: o.name }))
+  const who = merchant.tier === 'hq' || merchant.role === 'hq_owner' ? 'The franchisee does that.' : 'The owner or outlet manager does that.'
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div>
+        <h1 className="text-[28px] leading-tight font-bold">Promotions</h1>
+        <p className="mt-1 text-[14px] text-ink-3">Your own promotions · set the deal, share a code, you fund the discount</p>
+      </div>
+      <Tabs own />
+      <div className="flex flex-col gap-5" data-testid="own-promotions">
+        <CustomStats rows={rows} />
+        <div className="grid min-w-0 gap-5 xl:grid-cols-[minmax(0,1.15fr)_minmax(19rem,0.85fr)]">
+          <CustomList rows={rows} outlets={mine} canAct={canAct} />
+          <div className="flex min-w-0 flex-col gap-5">
+            <Panel title="Create a promotion" tech="No code needed">
+              {canAct ? (
+                <CreatePromotionForm outlets={mine} lockedOutletId={merchant.outletId ?? null} />
+              ) : (
+                <p role="note" data-testid="view-only-note" className="rounded-lg bg-mute-bg px-3 py-3 text-[14px] text-ink-2">
+                  You can look but not create promotions. {who}
+                </p>
+              )}
+            </Panel>
+            <UnderstandResults />
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export default async function PromotionsPage({ searchParams }) {
   // The merchant comes only from the session. Like Refunds & disputes, an owner's page follows the outlet picked
   // in the "Showing" menu; an outlet manager only ever gets runs at their own outlet.
   const merchant = await requirePage('/campaigns')
+  const sp = await searchParams
+  if (sp?.view === 'own') return <OwnPromotionsTab merchant={merchant} />
+
   const { selected } = await getSelectedOutlet(merchant)
   const outletId = selected?.id ?? merchant.outletId ?? null
   const today = sgtDate(new Date().toISOString())
@@ -61,6 +127,8 @@ export default async function PromotionsPage() {
           </p>
         ) : null}
       </div>
+
+      <Tabs own={false} />
 
       <PromotionsBoard running={m.running} cards={m.cards} chips={m.chips} picker={m.picker} />
 
