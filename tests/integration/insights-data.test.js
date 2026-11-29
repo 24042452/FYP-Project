@@ -4,12 +4,14 @@ import { adminExecute, insertFixture, resetTestDb } from './helpers.js'
 import {
   getChannelStats,
   getFailureReasons,
+  getHourlyStats,
   getOutletChannels,
   getOutletStats,
   getOutletWeekdays,
   getOutletWeekly,
   getRefundTotals,
 } from '../../lib/data/insights.js'
+import { getDailySales } from '../../lib/data/sales.js'
 
 // Insights v2 queries: totals per payment type, failure reasons, refunds and per-outlet figures, each only
 // for the session merchant (and outlet when given).
@@ -62,6 +64,22 @@ describe('getChannelStats', () => {
     expect((await getChannelStats(M, D, D, B)).map((r) => r.channel)).toEqual(['enets'])
     expect(await getChannelStats(M, D, D, X)).toEqual([])
     expect((await getChannelStats(OTHER, D, D)).map((r) => r.grossCents)).toEqual([9999])
+  })
+})
+
+describe('getHourlyStats', () => {
+  it('gives gross, successful payments and fees per Singapore hour for one day', async () => {
+    expect(await getHourlyStats(M, D)).toEqual([{ hour: 12, grossCents: 6500, successes: 4, feeCents: 134 }])
+    expect(await getHourlyStats(M, D, B)).toEqual([{ hour: 12, grossCents: 500, successes: 1, feeCents: 8 }])
+    expect(await getHourlyStats(M, D, X)).toEqual([])
+    expect(await getHourlyStats(OTHER, D)).toEqual([{ hour: 12, grossCents: 9999, successes: 1, feeCents: 99 }])
+  })
+})
+
+describe('getDailySales fees', () => {
+  it('adds the NETS fees of successful payments to each day and payment type', async () => {
+    const card = (await getDailySales(M, D, D)).find((r) => r.channel === 'card')
+    expect(card).toMatchObject({ grossCents: 3000, feeCents: 66 })
   })
 })
 

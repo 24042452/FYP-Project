@@ -1,0 +1,81 @@
+import { describe, expect, it } from 'vitest'
+import { buildOverviewModel } from '../../lib/insights/overview.js'
+
+const hour = (h, cents, successes = 1, fee = 0) => ({ hour: h, grossCents: cents, successes, feeCents: fee })
+const row = (day, channel, cents, txn = 1, failed = 0, fee = 0) => ({ day, channel, grossCents: cents, txnCount: txn, failedCount: failed, feeCents: fee })
+
+// Sun 29 Nov 2026, 15:30 in Singapore.
+const NOW = '2026-11-29T07:30:00Z'
+
+describe('buildOverviewModel: Day', () => {
+  const todayHours = [8, 9, 10, 11, 12, 13, 14, 15].map((h) => hour(h, 1000))
+  const beforeHours = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21].map((h) => hour(h, 900))
+  const todayRows = [row('2026-11-29', 'nets_qr', 5000), row('2026-11-29', 'card', 3000)]
+  const m = buildOverviewModel({
+    period: 'day', nowIso: NOW, todayHours, beforeHours, todayRows,
+    currRows: todayRows, prevRows: [row('2026-11-22', 'nets_qr', 7200)], prevFullRows: [row('2026-11-22', 'nets_qr', 12600)],
+  })
+
+  it('compares today so far with last Sunday up to the same hour', () => {
+    expect(m.intake.grossCents).toBe(8000)
+    expect(m.intake.change.text).toBe('▲ 11.1%') // 8 x 1000 vs 8 x 900
+    expect(m.intake.count).toBe(8)
+  })
+
+  it('shows hours still to come with only last week\'s bar', () => {
+    const future = m.compare.bars.filter((b) => b.future).map((b) => b.key)
+    expect(future).toEqual(['16', '17', '18', '19', '20', '21'])
+    expect(m.compare.bars.find((b) => b.key === '17')).toMatchObject({ thisCents: 0, beforeCents: 900 })
+    expect(m.compare.labels).toEqual({ this: 'Today', before: 'Last Sunday' })
+  })
+
+  it('sorts how customers paid, biggest first, with shares adding up to 100', () => {
+    expect(m.intake.mix.map((x) => x.channel)).toEqual(['nets_qr', 'card'])
+    expect(m.intake.mix.reduce((t, x) => t + x.pct, 0)).toBe(100)
+    expect(m.intake.mix[0]).toMatchObject({ pct: 63, cents: 5000 })
+  })
+})
+
+describe('buildOverviewModel: Week and Month', () => {
+  it('labels the week Mon to Sun', () => {
+    const m = buildOverviewModel({ period: 'week', nowIso: '2026-11-25T04:00:00Z', todayHours: [], beforeHours: [], todayRows: [], currRows: [], prevRows: [], prevFullRows: [] })
+    expect(m.compare.bars.map((b) => b.label)).toEqual(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'])
+    expect(m.compare.bars.filter((b) => b.future).map((b) => b.label)).toEqual(['Thu', 'Fri', 'Sat', 'Sun'])
+  })
+
+  it('labels the month by weeks of the month', () => {
+    const m = buildOverviewModel({ period: 'month', nowIso: '2026-11-29T04:00:00Z', todayHours: [], beforeHours: [], todayRows: [], currRows: [], prevRows: [], prevFullRows: [] })
+    expect(m.compare.bars.map((b) => b.label)).toEqual(['1–7', '8–14', '15–21', '22–28', '29–30'])
+  })
+
+  it('works out the tiles from the same days before', () => {
+    const m = buildOverviewModel({
+      period: 'week', nowIso: '2026-11-25T04:00:00Z', todayHours: [], beforeHours: [], todayRows: [],
+      currRows: [row('2026-11-23', 'nets_qr', 2000, 2, 0, 40)],
+      prevRows: [row('2026-11-16', 'nets_qr', 1000, 2, 0, 20)],
+      prevFullRows: [row('2026-11-16', 'nets_qr', 1000, 2, 0, 20), row('2026-11-20', 'nets_qr', 5000, 5, 0, 100)],
+    })
+    expect(m.compare.tiles.sales).toMatchObject({ cents: 2000, change: { text: '▲ 100%' } })
+    expect(m.compare.tiles.avgSpend).toMatchObject({ cents: 1000, change: { text: '▲ 100%' } })
+    expect(m.compare.tiles.fees).toMatchObject({ cents: 40, change: { text: '▲ 100%' } })
+    expect(m.compare.bars.find((b) => b.label === 'Fri')).toMatchObject({ thisCents: 0, beforeCents: 5000, future: true })
+  })
+})
+
+describe('buildOverviewModel: empty and month mode', () => {
+  it('shows zeros and "No change" with no sales', () => {
+    const m = buildOverviewModel({ period: 'day', nowIso: NOW, todayHours: [], beforeHours: [], todayRows: [], currRows: [], prevRows: [], prevFullRows: [] })
+    expect(m.intake.grossCents).toBe(0)
+    expect(m.intake.change.text).toBe('No change')
+    expect(m.intake.mix).toEqual([])
+  })
+
+  it('has no "today" for a finished month', () => {
+    const m = buildOverviewModel({ mode: 'month', month: '2026-10', period: 'month', todayHours: [], beforeHours: [], todayRows: [], currRows: [row('2026-10-05', 'card', 1000)], prevRows: [], prevFullRows: [] })
+    expect(m.intake).toBeNull()
+    expect(m.title).toBe('The month at a glance')
+    expect(m.compare.labels).toEqual({ this: 'October', before: 'September' })
+    expect(m.compare.bars.map((b) => b.label)).toEqual(['1–7', '8–14', '15–21', '22–28', '29–31'])
+    expect(m.compare.tiles.sales.change.text).toBe('New')
+  })
+})

@@ -25,7 +25,7 @@ describe('getDailySales (Singapore time)', () => {
   it('groups a 00:30 SGT sale under the Singapore day and counts failures separately', async () => {
     const rows = await getDailySales(M, '2026-11-01', '2026-11-01')
     expect(rows).toEqual([
-      { day: '2026-11-01', channel: 'nets_qr', grossCents: 1250, txnCount: 2, failedCount: 1 },
+      { day: '2026-11-01', channel: 'nets_qr', grossCents: 1250, txnCount: 2, failedCount: 1, feeCents: 0 },
     ])
   })
 
