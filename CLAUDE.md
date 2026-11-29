@@ -4,7 +4,7 @@ Final Year Project with industry partner **NETS** (Singapore payments): an enhan
 
 ## Where we left off (update this section at the end of every session)
 
-**Last updated:** 2026-11-23 (all NETS mock-meeting feedback done and merged; Insights page built and merged, PRs #12-#14)
+**Last updated:** 2026-11-29 (Samuel's marketing additions ported onto main as a PR: Your own promotions, Voucher partners, Group Buys)
 **Current phase: MVP LIVE, polishing and preparing the Touchpoint 1 demo.** The MVP is built, reviewed, merged into `main` and deployed.
 **Next deadline:** Touchpoint 1 MVP demo to NETS & RP, about 2026-11-25.
 **Start next session with:** read "Next steps" and "Working with Dylan" below, then `git checkout main && git pull`. On a new computer, do "Setting up on another computer" first.
@@ -35,6 +35,7 @@ Merged so far (all 2026-11-15):
 - PR #9 (2026-11-22): franchise tiers (ADR-003, `docs/features/franchise.md`): head office (group overview `/group`, view only), franchisee owner, outlet manager (locked to one outlet). Demo: Kopi Corner (East, West, North) with logins kopi.hq@, kopi.east@, kopi.bedok.local
 
 - PR (pending): **Offers & Promotions** `/campaigns` and `/offers` (`docs/features/offers-promotions.md`): take up 4-week promotions per payment type and outlet with a slide-out, stop, estimated results; sample offers by business type. Authored as `IzakiXD` (Samuel's GitHub noreply), merge with a merge commit
+- PR (pending, 2026-11-29): **Marketing additions** (branch `feat/marketing-additions`), ported from Samuel's own copy (`C:\Users\DylanT\Documents\FYP-Project-main`; his no-MySQL demo mode `lib/demo/store.js` was deliberately left out): Promotions "Your own" tab (`/campaigns?view=own`, build/test/track your own promotions), Offers "Voucher partners" tab (`/offers?view=vouchers`, split-payment preview), **Group Buys** `/group-buys` with public invite page `/group-buy/<token>` (`docs/features/group-buys.md`). Migration `0011` must be applied to Azure before the preview/live pages work. Authored as `IzakiXD`, merge with a merge commit
 - PR (pending): **Refunds & disputes** `/disputes` (`docs/features/refunds-disputes.md`): refunds in payouts and the check-up, disputes with accept/decline and evidence files, read-only API. Authored as `igiveupman` (Deron's GitHub noreply), merge with a merge commit
 
 Waiting on the user:
