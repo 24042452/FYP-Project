@@ -4,7 +4,7 @@ Final Year Project with industry partner **NETS** (Singapore payments): an enhan
 
 ## Where we left off (update this section at the end of every session)
 
-**Last updated:** 2026-11-30 (stopped after merging PR #20 marketing additions and PR #21 Insights v2; everything is on `main` and deployed, nothing pending)
+**Last updated:** 2026-12-01 (PR #23 merged: Sherwin's Sales by hour week heat map; everything is on `main` and deployed, nothing pending)
 **Current phase: MVP LIVE, polishing and preparing the Touchpoint 1 demo.** The MVP is built, reviewed, merged into `main` and deployed. Since then every teammate's module is merged: Insights (Sherwin), Refunds & disputes (Deron), Offers & Promotions plus Group Buys (Samuel).
 **Next deadline:** Touchpoint 1 MVP demo to NETS & RP (was about 2026-11-25; no new date set yet).
 **Start next session with:** read "Next steps" and "Working with Dylan" below, then `git checkout main && git pull`. On a new computer, do "Setting up on another computer" first.
@@ -40,6 +40,7 @@ Merged so far (all 2026-11-15):
 - PR #19 (2026-11-24): **Offers & Promotions** `/campaigns` and `/offers` (`docs/features/offers-promotions.md`): take up 4-week promotions per payment type and outlet with a slide-out, stop, estimated results; sample offers by business type. Migration `0010`. Authored as `IzakiXD` (Samuel's GitHub noreply)
 - PR #20 (2026-11-29): **Marketing additions**, ported from Samuel's own copy (`C:\Users\DylanT\Documents\FYP-Project-main`; his no-MySQL demo mode `lib/demo/store.js` was deliberately left out): Promotions "Your own" tab (`/campaigns?view=own`, build/test/track your own promotions), Offers "Voucher partners" tab (`/offers?view=vouchers`, split-payment preview), **Group Buys** `/group-buys` with public invite page `/group-buy/<token>` (`docs/features/group-buys.md`). Migration `0011`, applied to Azure and re-seeded on 2026-11-29. Authored as `IzakiXD`
 - PR #21 (2026-11-29): **Insights v2** (`docs/features/insights.md`; design `docs/superpowers/specs/2026-11-29-insights-v2-design.md`, plan `docs/superpowers/plans/2026-11-29-insights-v2.md`): four tabs (Overview: money in today + Day/Week/Month comparison, layout C picked by Dylan; Sales patterns: heat map, month estimate; Payments; Outlets), rule-based suggestions, per-tab and full-report downloads (PDF/Excel), "Insights report" per month on Reports. No migration. A final whole-branch review was done; all its findings, including the small ones, were fixed. Authored as `sherwinhp`
+- PR #23 (2026-12-01): **Sales by hour by week** on Insights > Sales patterns (Sherwin's feedback; design `docs/superpowers/specs/2026-11-30-insights-week-heatmap-design.md`): a real week instead of range averages, live (later days/hours "Not yet"), week picker (This week, Last week, last 26 weeks; `week=`), "Compare with the week before" (`compare=1`: two grids on desktop, a switch on phones, like-for-like total), legend "Sales in an hour" with dollar ranges; downloads follow the week. Reviewed; all findings fixed. Authored as `sherwinhp`
 - All teammate PRs above were merged with "Create a merge commit" so the commits count as their contributions
 
 Waiting on the user:
@@ -64,6 +65,7 @@ Done:
 - [x] 2026-11-23/24: Refunds & disputes (PRs #17-#18, Deron) and Offers & Promotions (PR #19, Samuel)
 - [x] 2026-11-29: Samuel's marketing additions ported and merged (PR #20: your own promotions, voucher partners, Group Buys; migration 0011 on Azure)
 - [x] 2026-11-29/30: Insights v2 designed with Dylan (visual companion, layout C), built test-first, reviewed, all review findings fixed, merged (PR #21, Sherwin)
+- [x] 2026-11-30/12-01: Sales by hour week heat map (Sherwin's feedback), reviewed, all findings and minors fixed, merged (PR #23)
 
 ## Working with Dylan (how the user wants things done)
 
