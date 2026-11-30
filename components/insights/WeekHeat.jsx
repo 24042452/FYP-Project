@@ -85,7 +85,7 @@ export function WeekHeat({ heat, nav = null }) {
       </div>
 
       <p className="m-0 mt-2 text-[13px] text-ink-3">
-        How to read this: each square is one hour on one day. The darker the blue, the more you sold in that hour. Squares with thin grey lines have not happened yet.
+        How to read this: each square is one hour on one day. The darker the blue, the more you sold in that hour. Squares with grey stripes have not happened yet.
       </p>
 
       {heat.compare ? (

@@ -63,7 +63,7 @@ export default async function InsightsPage({ searchParams }) {
           <h1 className="text-[28px] leading-tight font-bold">Insights</h1>
           <p className="mt-1 text-[14px] text-ink-3">Analytics · {selected ? selected.name : 'the whole business'}</p>
         </div>
-        {tab !== 'overview' ? <RangeNav tab={tab} period={period} range={range} /> : null}
+        {tab !== 'overview' ? <RangeNav tab={tab} period={period} range={range} week={data.week && data.week !== options[0].monday ? data.week : null} compare={Boolean(data.compare)} /> : null}
       </div>
 
       <InsightTabs

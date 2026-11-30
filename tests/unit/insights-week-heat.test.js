@@ -108,3 +108,13 @@ describe('buildWeekHeat: compare with the week before', () => {
     expect(cell(m, 0, 9).tip).toBe('Mon, 9–10 am: $15 on average')
   })
 })
+
+describe('buildWeekHeat: only a few hours with sales', () => {
+  it('makes the busiest hour the darkest even with one or a few hours of sales', () => {
+    const one = buildWeekHeat({ hours: [9], weeks: [{ monday: '2026-11-30', heat: [{ dow: 0, hour: 9, grossCents: 6000 }] }], nowIso: '2026-11-30T04:30:00Z' })
+    expect(one.grids[0].cells.find((c) => c.dow === 0 && c.hour === 9).level).toBe(4)
+    expect(one.legend.map((l) => l.label)).toEqual(['No sales', '$1–$15', '$15–$30', '$30–$45', '$45+'])
+    const equal = buildWeekHeat({ hours: [9, 10], weeks: [{ monday: '2026-11-30', heat: [{ dow: 0, hour: 9, grossCents: 2000 }, { dow: 0, hour: 10, grossCents: 2000 }] }], nowIso: '2026-11-30T04:30:00Z' })
+    expect(equal.grids[0].cells.filter((c) => c.cents > 0).every((c) => c.level === 4)).toBe(true)
+  })
+})
