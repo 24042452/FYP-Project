@@ -139,7 +139,7 @@ describe('full report sheet names', () => {
     expect(wb.worksheets.map((w) => w.name)).toEqual([
       'About this file',
       'Overview - Money in today', 'Overview - Compared with before', 'Overview - Suggestions',
-      'Patterns - What we noticed', 'Patterns - When you are busy', 'Patterns - Sales by month', 'Patterns - Average spend',
+      'Patterns - What we noticed', 'Patterns - Sales by hour', 'Patterns - Sales by month', 'Patterns - Average spend',
       'Patterns - Best days', 'Patterns - Busiest hours', 'Patterns - Suggestions',
       'Payments - How customers pay', 'Payments - Types by week', 'Payments - Spend by type', 'Payments - Failed payments',
       'Payments - Why payments failed', 'Payments - NETS fees', 'Payments - Refunds', 'Payments - Suggestions',
@@ -161,13 +161,26 @@ describe('Sales by hour in downloads', () => {
 
   it('writes the chosen week with real figures and "Not yet", and the week before when comparing', () => {
     const [sec] = insightsSections({ ...loaded, patterns: pat }, ['patterns'])
-    const busy = sec.charts.find((c) => c.sheet === 'When you are busy')
+    const busy = sec.charts.find((c) => c.sheet === 'Sales by hour')
     expect(busy.title).toBe('Sales by hour · This week (so far), 30 Nov – 6 Dec')
     expect(busy.rows[0]).toEqual(['Mon 30 Nov', 1860, 'Not yet'])
     expect(busy.rows[1]).toEqual(['Tue 1 Dec', 'Not yet', 'Not yet'])
     const before = sec.charts.find((c) => c.sheet === 'Week before')
     expect(before.title).toBe('Sales by hour · Week before, 23 – 29 Nov')
     expect(before.rows[3]).toEqual(['Thu 26 Nov', 0, 900])
-    expect(busy.how).toContain('$1–$')
+    expect(busy.how).toContain('Up to $')
+    expect(busy.how).toContain('Not yet')
+  })
+})
+
+describe('Sales by hour export wording', () => {
+  it('leaves "Not yet" out for a past week, and says "average" for a month', () => {
+    const past = buildWeekHeat({ hours: [9], weeks: [{ monday: '2026-11-16', heat: [{ dow: 0, hour: 9, grossCents: 500 }] }], nowIso: '2026-11-30T01:30:00Z' })
+    const month = buildWeekHeat({ hours: [9], weeks: [{ monday: null, heat: [{ dow: 0, hour: 9, grossCents: 500 }] }], nowIso: '2026-11-30T01:30:00Z', mode: 'month', monthLabel: 'October' })
+    const pat = (wh) => ({ findings: [], heat: { hours: [9], cells: [] }, weekHeat: wh, trend: { say: '', bars: [] }, estimate: null, avgSpend: { say: '', bars: [] }, days: { say: '', bars: [] }, hours: { say: '', bars: [] } })
+    const [a] = insightsSections({ ...loaded, patterns: pat(past) }, ['patterns'])
+    expect(a.charts.find((c) => c.sheet === 'Sales by hour').how).not.toContain('Not yet')
+    const [b] = insightsSections({ ...loaded, patterns: pat(month) }, ['patterns'])
+    expect(b.charts.find((c) => c.sheet === 'Sales by hour').how).toMatch(/^Each cell is the average sales in that hour on that weekday/)
   })
 })

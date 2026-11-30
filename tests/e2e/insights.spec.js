@@ -204,27 +204,35 @@ test('TC-INS-11: Sales by hour shows a real week, live, with a dollar legend, a 
   const panel = page.getByTestId('week-heat')
   await expect(panel.getByRole('heading', { name: /^Sales by hour/ })).toBeVisible()
   await expect(panel.getByText(/^This week \(so far\), /)).toBeVisible()
-  await expect(panel.getByText(/Squares with grey stripes have not happened yet/)).toBeVisible()
   const legend = panel.getByTestId('heat-legend')
   await expect(legend).toContainText('No sales')
-  await expect(legend).toContainText(/\$1–\$\d+/)
-  await expect(legend).toContainText('Not yet')
   await expect(legend).toContainText('an hour')
 
+  // Last week has sales every day whatever day the test runs, and nothing in it is "not yet".
   await panel.getByRole('link', { name: 'Last week' }).click()
   await page.waitForURL(/week=\d{4}-\d{2}-\d{2}/)
-  await expect(page.getByTestId('week-heat').getByText(/^Last week, /)).toBeVisible()
+  const last = page.getByTestId('week-heat')
+  await expect(last.getByText(/^Last week, /)).toBeVisible()
+  await expect(last.getByTestId('heat-legend')).toContainText(/Up to \$\d+/)
+  await expect(last.getByTestId('heat-legend')).not.toContainText('Not yet')
+  await expect(last.getByText(/grey stripes/)).toHaveCount(0)
 
-  await page.getByTestId('week-heat').getByRole('link', { name: /Compare with the week before/ }).click()
+  await last.getByRole('link', { name: /Compare with the week before/ }).click()
   await page.waitForURL(/compare=1/)
   const box = page.getByTestId('week-heat')
+  await expect(box.getByRole('link', { name: /Compare with the week before \(on\)/ })).toBeVisible()
   await expect(box.getByTestId('heat-compare')).toContainText(/the week before \((▲|▼|No change|New)/)
+  const grids = box.locator('[data-testid="heat-grid"]:visible')
   if ((page.viewportSize()?.width ?? 1280) >= 1024) {
-    await expect(box.getByTestId('heat-grid')).toHaveCount(2)
+    await expect(grids).toHaveCount(2)
   } else {
-    await expect(box.getByTestId('heat-grid')).toHaveCount(1)
+    await expect(grids).toHaveCount(1)
     await box.getByRole('button', { name: 'Week before' }).click()
     await expect(box.getByText(/^Week before, /)).toBeVisible()
+    // Picking another week starts again on that week, not on "Week before".
+    await box.getByRole('link', { name: 'This week' }).click()
+    await page.waitForURL((url) => !url.search.includes('week='))
+    await expect(page.getByTestId('week-heat').getByRole('button', { name: 'This week' })).toHaveAttribute('aria-pressed', 'true')
   }
 })
 
@@ -239,7 +247,7 @@ test('TC-INS-12: the Sales patterns download follows the week and compare on scr
   const ExcelJS = (await import('exceljs')).default
   const wb = new ExcelJS.Workbook()
   await wb.xlsx.load(await (await import('node:fs/promises')).readFile(await file.path()))
-  expect(wb.worksheets.map((w) => w.name)).toEqual(expect.arrayContaining(['When you are busy', 'Week before']))
+  expect(wb.worksheets.map((w) => w.name)).toEqual(expect.arrayContaining(['Sales by hour', 'Week before']))
 })
 
 test('TC-INS-13: changing the range keeps the chosen week and compare', async ({ page }) => {

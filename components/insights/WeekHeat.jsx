@@ -2,29 +2,16 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Check } from 'lucide-react'
 import { HeatGrid, LEVELS, NOT_YET } from './HeatGrid'
 
 /**
  * @typedef {{monday: string | null, label: string, title: string, cells: any[]}} Grid
- * @typedef {{hours: number[], grids: Grid[], legend: {level: number, label: string}[], compare: {text: string} | null}} WeekHeatModel
+ * @typedef {{hours: number[], grids: Grid[], legend: {level: number, label: string}[], compare: {text: string} | null, anyNotYet: boolean}} WeekHeatModel
  * @typedef {{thisHref: string, lastHref: string, compareHref: string, compare: boolean, current: string,
  *   options: {monday: string, label: string, href: string}[]}} WeekNav
  */
-
-/** True on screens 1024px and wider (two grids side by side). */
-function useWide() {
-  const [wide, setWide] = useState(false)
-  useEffect(() => {
-    const q = window.matchMedia('(min-width: 1024px)')
-    const update = () => setWide(q.matches)
-    update()
-    q.addEventListener('change', update)
-    return () => q.removeEventListener('change', update)
-  }, [])
-  return wide
-}
 
 const pill = (on) =>
   `inline-flex min-h-10 items-center gap-1.5 rounded-md px-3 text-[14px] font-semibold no-underline ${on ? 'bg-nets-blue-soft text-info' : 'text-ink-2 hover:bg-page'}`
@@ -32,15 +19,15 @@ const pill = (on) =>
 /**
  * "Sales by hour" for a real week: a week picker (This week, Last week, or any of the last 26 weeks), a "compare with
  * the week before" toggle, a legend that says what each shade means in dollars, and the grid(s): side by side on
- * wide screens, one at a time with a switch on phones. Without `nav` (the monthly report) only the grid and legend.
+ * wide screens, one at a time with a switch on phones (CSS only, so the first paint is already right). Without `nav`
+ * (the monthly report) only the grid and legend. Give it a `key` from the week and compare so the phone switch starts
+ * again on the chosen week after each change.
  * @param {{heat: WeekHeatModel, nav?: WeekNav | null}} props
  */
 export function WeekHeat({ heat, nav = null }) {
   const router = useRouter()
-  const wide = useWide()
   const [shown, setShown] = useState(0)
   const two = heat.grids.length === 2
-  const grids = two && !wide ? [heat.grids[shown]] : heat.grids
 
   return (
     <section aria-labelledby="week-heat-h" className="min-w-0 rounded-[12px] border border-line bg-white px-4 pt-4 pb-4 shadow-panel sm:px-5 sm:pt-[18px] sm:pb-5" data-testid="week-heat">
@@ -76,16 +63,18 @@ export function WeekHeat({ heat, nav = null }) {
                 </option>
               ))}
             </select>
-            <Link href={nav.compareHref} aria-pressed={nav.compare} className={`${pill(nav.compare)} border border-line-strong`}>
+            <Link href={nav.compareHref} className={`${pill(nav.compare)} border border-line-strong`}>
               {nav.compare ? <Check className="size-4" aria-hidden="true" /> : null}
               Compare with the week before
+              {nav.compare ? <span className="sr-only"> (on)</span> : null}
             </Link>
           </div>
         ) : null}
       </div>
 
       <p className="m-0 mt-2 text-[13px] text-ink-3">
-        How to read this: each square is one hour on one day. The darker the blue, the more you sold in that hour. Squares with grey stripes have not happened yet.
+        How to read this: each square is one hour on one day. The darker the blue, the more you sold in that hour.
+        {heat.anyNotYet ? ' Squares with grey stripes have not happened yet.' : ''}
       </p>
 
       {heat.compare ? (
@@ -102,14 +91,16 @@ export function WeekHeat({ heat, nav = null }) {
             {l.label}
           </span>
         ))}
-        <span className="inline-flex items-center gap-1.5">
-          <i aria-hidden="true" className="inline-block size-3.5 rounded-[3px] border border-line" style={{ background: NOT_YET }} />
-          Not yet
-        </span>
+        {heat.anyNotYet ? (
+          <span className="inline-flex items-center gap-1.5">
+            <i aria-hidden="true" className="inline-block size-3.5 rounded-[3px] border border-line" style={{ background: NOT_YET }} />
+            Not yet
+          </span>
+        ) : null}
       </div>
 
-      {two && !wide ? (
-        <div role="group" aria-label="Which week" className="mt-3 inline-flex rounded-lg border border-line-strong bg-white p-0.5">
+      {two ? (
+        <div role="group" aria-label="Which week" className="mt-3 inline-flex rounded-lg border border-line-strong bg-white p-0.5 lg:hidden">
           {heat.grids.map((g, i) => (
             <button key={g.label} type="button" aria-pressed={shown === i} onClick={() => setShown(i)} className={pill(shown === i)}>
               {g.label.replace(' (so far)', '')}
@@ -118,9 +109,9 @@ export function WeekHeat({ heat, nav = null }) {
         </div>
       ) : null}
 
-      <div className={`mt-3 grid gap-5 ${grids.length === 2 ? 'lg:grid-cols-2' : ''}`}>
-        {grids.map((g) => (
-          <div key={g.title} className="min-w-0">
+      <div className={`mt-3 grid gap-5 ${two ? 'lg:grid-cols-2' : ''}`}>
+        {heat.grids.map((g, i) => (
+          <div key={g.title} className={`min-w-0 ${two && i !== shown ? 'max-lg:hidden' : ''}`}>
             <h3 className="m-0 mb-1 text-[14px] font-semibold">{g.title}</h3>
             <HeatGrid hours={heat.hours} cells={g.cells} caption={`Sales by hour, ${g.title}`} />
           </div>

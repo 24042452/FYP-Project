@@ -43,7 +43,7 @@ export function PatternsTab({ model: m, suggestions, weekNav = null }) {
         ))}
       </section>
 
-      <WeekHeat heat={m.weekHeat} nav={weekNav} />
+      <WeekHeat key={`${weekNav?.current ?? ""}|${weekNav?.compare ? 1 : 0}`} heat={m.weekHeat} nav={weekNav} />
 
       <div className="grid gap-5 lg:grid-cols-2">
         <Panel title="Sales by month" tech="Revenue trend, last 6 months">

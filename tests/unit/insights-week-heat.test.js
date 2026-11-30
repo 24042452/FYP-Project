@@ -61,7 +61,7 @@ describe('buildWeekHeat: scale and legend', () => {
   const m = buildWeekHeat({ hours: [9], weeks: [{ monday: '2026-11-16', heat }], nowIso: NOW })
 
   it('labels each shade with a dollar range an hour, darkest for the most', () => {
-    expect(m.legend.map((l) => l.label)).toEqual(['No sales', '$1–$30', '$30–$60', '$60–$120', '$120+'])
+    expect(m.legend.map((l) => l.label)).toEqual(['No sales', 'Up to $30', '$30–$60', '$60–$120', '$120+'])
     expect(cell(m, 4, 9).level).toBe(4)
     expect(cell(m, 0, 9).level).toBe(1)
     expect(m.grids[0].title).toBe('Week of 16 Nov, 16 – 22 Nov')
@@ -113,8 +113,24 @@ describe('buildWeekHeat: only a few hours with sales', () => {
   it('makes the busiest hour the darkest even with one or a few hours of sales', () => {
     const one = buildWeekHeat({ hours: [9], weeks: [{ monday: '2026-11-30', heat: [{ dow: 0, hour: 9, grossCents: 6000 }] }], nowIso: '2026-11-30T04:30:00Z' })
     expect(one.grids[0].cells.find((c) => c.dow === 0 && c.hour === 9).level).toBe(4)
-    expect(one.legend.map((l) => l.label)).toEqual(['No sales', '$1–$15', '$15–$30', '$30–$45', '$45+'])
+    expect(one.legend.map((l) => l.label)).toEqual(['No sales', 'Up to $15', '$15–$30', '$30–$45', '$45+'])
     const equal = buildWeekHeat({ hours: [9, 10], weeks: [{ monday: '2026-11-30', heat: [{ dow: 0, hour: 9, grossCents: 2000 }, { dow: 0, hour: 10, grossCents: 2000 }] }], nowIso: '2026-11-30T04:30:00Z' })
     expect(equal.grids[0].cells.filter((c) => c.cents > 0).every((c) => c.level === 4)).toBe(true)
+  })
+})
+
+describe('small fixes', () => {
+  it('rejects dates that do not exist', () => {
+    expect(parseWeek('2027-02-29', '2027-03-10')).toBe('2027-03-08')
+    expect(parseWeek('2026-11-31', '2026-12-02')).toBe('2026-11-30')
+  })
+
+  it('says whether any square is "not yet", so past weeks and month averages leave it out', () => {
+    const live = buildWeekHeat({ hours: [9], weeks: [{ monday: '2026-11-30', heat: [] }], nowIso: NOW })
+    expect(live.anyNotYet).toBe(true)
+    const past = buildWeekHeat({ hours: [9], weeks: [{ monday: '2026-11-16', heat: [] }], nowIso: NOW })
+    expect(past.anyNotYet).toBe(false)
+    const month = buildWeekHeat({ hours: [9], weeks: [{ monday: null, heat: [] }], nowIso: NOW, mode: 'month', monthLabel: 'October' })
+    expect(month).toMatchObject({ anyNotYet: false, mode: 'month' })
   })
 })

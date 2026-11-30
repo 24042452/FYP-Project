@@ -94,7 +94,7 @@ Refunds & disputes rows:
 
 | Suite | Command | Result |
 |---|---|---|
-| Unit (Vitest) | `npm test` | 60 files, 645 tests passed |
+| Unit (Vitest) | `npm test` | 60 files, 648 tests passed |
 | Integration (Vitest + MySQL 8, `nets_portal_test`) | `npm run test:integration` | 20 files, 220 tests passed |
 | End-to-end (Playwright, Microsoft Edge, desktop 1280x800 and iPhone 13) | `npm run test:e2e` | 127 passed, 19 skipped (tests that run on one viewport only, by design: desktop-only or phone-only), 146 total across desktop and iPhone 13, against `npm run build && npm start` |
 | Lint | `npm run lint` | no problems |
