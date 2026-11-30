@@ -17,6 +17,7 @@ const PERIODS = [
 /** "Last Sunday" → "last Sunday", "Last week" → "last week"; month names stay as they are. @param {string} s */
 const lowerLast = (s) => s.replace(/^Last /, 'last ')
 
+// Section: Change in words | green for good news, red for bad (a rise in fees is bad)
 /**
  * A change in words, coloured by whether it is good news. For fees a rise is not good news.
  * @param {{change: {text: string, dir: string}, costs?: boolean}} props
@@ -26,6 +27,7 @@ export function Change({ change, costs = false }) {
   return <span className={`text-[13px] font-semibold ${good === null ? 'text-ink-3' : good ? 'text-ok' : 'text-bad'}`}>{change.text}</span>
 }
 
+// Section: Figure tiles | Sales, Average spend, NETS fees
 /** @param {{label: string, cents: number, change: {text: string, dir: string}, costs?: boolean, note: string}} props */
 function Tile({ label, cents, change, costs, note }) {
   return (
@@ -52,6 +54,7 @@ export function OverviewTab({ model, suggestions, period, range }) {
   return (
     <div className="flex flex-col gap-5 sm:gap-6">
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
+        {/* Section: Money in today */}
         {intake ? (
           <Panel title="Money in today">
             <p className="m-0 -mt-2 mb-3 text-[13px] text-ink-3">All payments so far today, before NETS fees.</p>
@@ -67,11 +70,13 @@ export function OverviewTab({ model, suggestions, period, range }) {
             <p className="m-0 mt-1 text-[13px] text-ink-2">
               {intake.count} {intake.count === 1 ? 'sale' : 'sales'} so far
             </p>
+            {/* Section: How customers paid today */}
             <h3 className="m-0 mt-5 mb-2 text-[14px] font-semibold">How customers paid today</h3>
             <PayMix mix={intake.mix} testId="today-mix" />
           </Panel>
         ) : null}
 
+        {/* Section: Day / Week / Month comparison (Compared with before) */}
         <Panel
           title={model.title}
           action={
@@ -94,7 +99,9 @@ export function OverviewTab({ model, suggestions, period, range }) {
           }
         >
           <p className="m-0 -mt-1 mb-2 text-[13px] text-ink-3">{model.how}</p>
+          {/* Section: Comparison bars */}
           <CompareBars bars={compare.bars} labels={compare.labels} ariaLabel={`${compare.labels.this} compared with ${compare.labels.before}`} testId="chart-compare" />
+          {/* Section: Sales, Average spend and NETS fees tiles */}
           <div className="mt-4 grid gap-2.5 sm:grid-cols-3" data-testid="compare-tiles">
             <Tile label="Sales" cents={compare.tiles.sales.cents} change={compare.tiles.sales.change} note={vs} />
             <Tile label="Average spend" cents={compare.tiles.avgSpend.cents} change={compare.tiles.avgSpend.change} note={vs} />
@@ -103,6 +110,7 @@ export function OverviewTab({ model, suggestions, period, range }) {
         </Panel>
       </div>
 
+      {/* Section: Suggestions */}
       <Suggestions items={suggestions.slice(0, 3)} title="Suggestions" />
     </div>
   )

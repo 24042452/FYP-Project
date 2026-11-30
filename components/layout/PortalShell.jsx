@@ -29,9 +29,11 @@ export function PortalShell({ merchant, alerts, outlets, selectedId, children })
   return (
     <div className="flex min-h-screen">
       <OutletToast />
+      {/* Section: Desktop sidebar */}
       <Sidebar outlets={outlets} selectedId={selectedId} access={access} />
 
       <div className="flex min-w-0 flex-1 flex-col">
+        {/* Section: Top bar */}
         <TopBar
           userName={merchant.userName}
           role={merchant.role}
@@ -42,6 +44,7 @@ export function PortalShell({ merchant, alerts, outlets, selectedId, children })
           alerts={alerts}
         />
         <main className="mx-auto w-full max-w-[1240px] flex-1 px-4 pt-6 pb-24 md:px-9 md:pb-16">
+          {/* Section: Head office view banner */}
           {merchant.readOnly && pathname !== '/group' ? (
             <p data-testid="view-only-banner" className="mb-5 rounded-lg border border-line bg-info-bg px-4 py-3 text-[14px] text-info">
               <span className="font-semibold">Head office view.</span> You are looking at {merchant.tradingName}. You can see everything but not change it.
@@ -51,6 +54,7 @@ export function PortalShell({ merchant, alerts, outlets, selectedId, children })
         </main>
       </div>
 
+      {/* Section: Phone menu | slides in from the left */}
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent side="left" showCloseButton={false} className="w-[300px] max-w-[85vw] gap-0 bg-white p-0 sm:max-w-[300px]">
           <SheetTitle className="sr-only">Menu</SheetTitle>
@@ -59,6 +63,7 @@ export function PortalShell({ merchant, alerts, outlets, selectedId, children })
         </SheetContent>
       </Sheet>
 
+      {/* Section: Phone tab bar | quick links and More */}
       <nav
         aria-label="Quick links"
         className="fixed inset-x-0 bottom-0 z-20 flex border-t border-line bg-white pb-[env(safe-area-inset-bottom)] md:hidden"

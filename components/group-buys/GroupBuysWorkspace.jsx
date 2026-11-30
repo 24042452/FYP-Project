@@ -31,6 +31,7 @@ function Field({ label, hint, children }) {
   )
 }
 
+// Section: Group status wording | Taking members, Ready to check out, Demo complete, Did not reach minimum
 function groupStatus(group) {
   if (group.status === 'open') return { label: 'Taking members', tone: 'info' }
   if (group.status === 'locked') return { label: 'Ready to check out', tone: 'warn' }
@@ -63,6 +64,7 @@ export function GroupBuysWorkspace({ merchantName, readOnly, note = null, initia
   const [tierRates, setTierRates] = useState(['5', '10', '15'])
   const [hostVoucher, setHostVoucher] = useState('2.00')
 
+  // Section: Load group deals | and refresh every 5 seconds
   const loadGroups = useCallback(async (quiet = false) => {
     try {
       const response = await fetch('/api/group-buys', { cache: 'no-store' })
@@ -82,6 +84,7 @@ export function GroupBuysWorkspace({ merchantName, readOnly, note = null, initia
     return () => window.clearInterval(timer)
   }, [loadGroups])
 
+  // Section: Create group deal | check the amounts, build the reward, then save
   async function createGroup(event) {
     event.preventDefault()
     setFormError('')
@@ -95,6 +98,7 @@ export function GroupBuysWorkspace({ merchantName, readOnly, note = null, initia
       setFormError('Enter valid sample item, discount and host voucher amounts.')
       return
     }
+    // Section: Reward | tiered, same percentage or same dollar discount
     let reward
     if (rewardType === 'flat_percent') {
       reward = { type: rewardType, value: Number(discountValue) }
@@ -118,6 +122,7 @@ export function GroupBuysWorkspace({ merchantName, readOnly, note = null, initia
       hostVoucherCents,
       reward,
     }
+    // Section: Save the group deal
     setBusy(true)
     try {
       const response = await fetch('/api/group-buys', {
@@ -136,6 +141,7 @@ export function GroupBuysWorkspace({ merchantName, readOnly, note = null, initia
     }
   }
 
+  // Section: Host actions | Lock group, shared checkout, host payment
   async function runHostAction(group, action) {
     setError('')
     setMessage('')
@@ -157,6 +163,7 @@ export function GroupBuysWorkspace({ merchantName, readOnly, note = null, initia
     }
   }
 
+  // Section: Copy invite link
   async function copyInvite(token) {
     try {
       await navigator.clipboard.writeText(`${window.location.origin}/group-buy/${token}`)
@@ -169,6 +176,7 @@ export function GroupBuysWorkspace({ merchantName, readOnly, note = null, initia
 
   return (
     <div className="flex flex-col gap-5 sm:gap-6">
+      {/* Section: Group Buys heading */}
       <header>
         <p className="text-[14px] font-medium text-ink-2">Grow · Group discounts</p>
         <h1 className="mt-1 text-[26px] leading-tight font-bold sm:text-[28px]">Group Buys</h1>
@@ -177,6 +185,7 @@ export function GroupBuysWorkspace({ merchantName, readOnly, note = null, initia
         </p>
       </header>
 
+      {/* Section: Demo note, view-only note and messages */}
       <div className="rounded-xl border border-info-line bg-info-bg px-4 py-3 text-[14px] text-info">
         Demo only for {merchantName}: sample items and payments are simulated. No real checkout, voucher, cashback, or inventory reservation happens.
       </div>
@@ -185,6 +194,7 @@ export function GroupBuysWorkspace({ merchantName, readOnly, note = null, initia
       {message ? <p role="status" className="rounded-lg border border-ok-line bg-ok-bg px-4 py-3 text-[14px] text-ok">{message}</p> : null}
 
       <div className="grid gap-5 xl:grid-cols-[minmax(19rem,0.8fr)_minmax(0,1.2fr)]">
+        {/* Section: Create a group deal */}
         <Panel title="Create a group deal" tech="Merchant-funded discount" caption="Set a minimum group size and a time limit.">
           <form className="flex flex-col gap-4" onSubmit={createGroup}>
             <Field label="Deal name">
@@ -210,6 +220,7 @@ export function GroupBuysWorkspace({ merchantName, readOnly, note = null, initia
                 <span className="shrink-0 text-[14px] text-ink-3">minutes</span>
               </div>
             </Field>
+            {/* Section: Reward style and discount */}
             <Field label="Reward style">
               <select className={inputClass} value={rewardType} onChange={(event) => setRewardType(event.target.value)} disabled={readOnly || busy}>
                 <option value="tiered_percent">Tiered extra discount</option>
@@ -240,6 +251,7 @@ export function GroupBuysWorkspace({ merchantName, readOnly, note = null, initia
                 </div>
               </div>
             )}
+            {/* Section: Host sample item and host demo voucher */}
             <div className="grid grid-cols-2 gap-3">
               <Field label="Host sample item ($)">
                 <input className={inputClass} inputMode="decimal" value={hostItem} onChange={(event) => setHostItem(event.target.value)} required disabled={readOnly || busy} />
@@ -256,6 +268,7 @@ export function GroupBuysWorkspace({ merchantName, readOnly, note = null, initia
           </form>
         </Panel>
 
+        {/* Section: Your group deals */}
         <Panel title="Your group deals" tech="Live demo status" caption="Invite links expire after the time limit.">
           {loading ? <p className="text-[14px] text-ink-3">Loading group deals…</p> : groups.length === 0 ? (
             <div className="rounded-lg border border-dashed border-line-strong bg-page p-5">
@@ -277,12 +290,14 @@ export function GroupBuysWorkspace({ merchantName, readOnly, note = null, initia
                       </div>
                       <Pill tone={status.tone}>{status.label}</Pill>
                     </div>
+                    {/* Section: Group deal numbers | People, Group discount, Total due, Minimum */}
                     <div className="mt-4 grid grid-cols-2 gap-3 rounded-lg bg-page p-3 sm:grid-cols-4">
                       <SmallMetric label="People" value={`${group.activeMemberCount} / ${group.maxMembers}`} />
                       <SmallMetric label="Group discount" value={formatSGD(group.pricing.discountCents)} />
                       <SmallMetric label="Total due" value={formatSGD(group.pricing.dueCents)} />
                       <SmallMetric label="Minimum" value={`${group.minMembers} people`} />
                     </div>
+                    {/* Section: Invite link */}
                     <div className="mt-4 flex flex-col gap-2">
                       <label className="text-[13px] font-medium text-ink-2" htmlFor={`invite-${group.id}`}>Invite link</label>
                       <div className="flex min-w-0 gap-2">
@@ -292,6 +307,7 @@ export function GroupBuysWorkspace({ merchantName, readOnly, note = null, initia
                         </button>
                       </div>
                     </div>
+                    {/* Section: Members and what each pays */}
                     <ul className="mt-4 divide-y divide-line border-t border-line">
                       {group.pricing.members.map((member) => (
                         <li key={member.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-[14px]">
@@ -304,6 +320,7 @@ export function GroupBuysWorkspace({ merchantName, readOnly, note = null, initia
                     {group.status === 'complete' && group.hostVoucherIssued ? (
                       <p className="mt-3 rounded-lg bg-ok-bg px-3 py-2 text-[14px] font-medium text-ok">Host reward: {formatSGD(group.hostVoucherCents)} merchant-funded demo voucher.</p>
                     ) : null}
+                    {/* Section: Lock group and checkout buttons */}
                     <div className="mt-4 flex flex-wrap gap-2">
                       {group.status === 'open' ? (
                         <button type="button" className={secondaryButton} onClick={() => runHostAction(group, 'lock')} disabled={readOnly || busy || !canLock}>

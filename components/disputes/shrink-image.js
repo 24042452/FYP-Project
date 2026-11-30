@@ -2,6 +2,7 @@
 // Make phone photos small before they are sent with a dispute answer, so a 4 MB photo becomes a few
 // hundred KB. Runs in the browser (canvas); `fitWithin` is the pure size maths.
 
+// Section: Size limits | longest side 1600 px, JPEG quality 0.82
 const MAX_SIDE = 1600
 const QUALITY = 0.82
 
@@ -27,10 +28,12 @@ export function fitWithin(w, h, max = MAX_SIDE) {
  * @returns {Promise<File>}
  */
 export async function shrinkImage(file) {
+  // Section: Skip files that are not photos
   if (!/^image\/(jpeg|png)$/.test(file.type) || typeof createImageBitmap !== 'function') return file
   /** @type {ImageBitmap | undefined} */
   let bitmap
   try {
+    // Section: Draw a smaller copy | on a white background
     bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' })
     const { w, h } = fitWithin(bitmap.width, bitmap.height)
     const canvas = document.createElement('canvas')
@@ -42,6 +45,7 @@ export async function shrinkImage(file) {
     ctx.fillStyle = '#fff'
     ctx.fillRect(0, 0, w, h)
     ctx.drawImage(bitmap, 0, 0, w, h)
+    // Section: Keep the smaller file | or the original if the copy is not smaller
     const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', QUALITY))
     if (!blob || blob.size >= file.size) return file
     const name = file.name.replace(/\.(png|jpe?g)$/i, '') + '.jpg'

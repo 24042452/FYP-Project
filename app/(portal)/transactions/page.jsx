@@ -23,11 +23,13 @@ export default async function TransactionsPage({ searchParams }) {
   const { selected } = await getSelectedOutlet(merchant)
   const outletId = selected?.id ?? null
 
+  // Section: Load the payments | the filtered list and, if one is open, that payment
   const [list, found] = await Promise.all([
     listTransactions(merchant.id, { ...p, outletId }),
     p.id ? getTransaction(merchant.id, p.id) : Promise.resolve(null),
   ])
 
+  // Section: Filters for Show more
   // `outlet` rides along so "Show more" (the API) stays on the same outlet.
   const filters = Object.fromEntries(
     Object.entries({ from: p.from, to: p.to, channel: p.channel, status: p.status, q: p.q, outlet: outletId }).filter(([, v]) => v),
@@ -41,6 +43,7 @@ export default async function TransactionsPage({ searchParams }) {
         <h1 className="text-[28px] leading-tight font-bold">Sales &amp; payments</h1>
         <p className="mt-1 text-[14px] text-ink-3">Transactions · every payment at {selected ? selected.name : 'every outlet'}</p>
       </div>
+      {/* Section: We couldn't find that payment */}
       {p.id && !found ? (
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-line bg-white p-4 shadow-panel sm:p-5">
           <div>
@@ -57,6 +60,7 @@ export default async function TransactionsPage({ searchParams }) {
           </Link>
         </div>
       ) : null}
+      {/* Section: Search chip | Clear search */}
       {p.q ? (
         <div className="flex flex-wrap items-center gap-3">
           <span className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border border-line-strong bg-white py-1 pr-1 pl-4 text-[15px] shadow-panel">
@@ -75,6 +79,7 @@ export default async function TransactionsPage({ searchParams }) {
       ) : null}
       <p className="text-lg text-ink-2">{rangeLine({ q: p.q, from: p.from, to: p.to, explicitDates: Boolean(p.explicit.from), formatDay })}</p>
 
+      {/* Section: Payment filters and list */}
       <section className="min-w-0 overflow-hidden rounded-[12px] border border-line bg-white shadow-panel">
         <TxnFilters params={p} today={today} focusSearch={sp?.focus === 'search'} />
         <TxnTable
@@ -87,6 +92,7 @@ export default async function TransactionsPage({ searchParams }) {
         />
       </section>
 
+      {/* Section: Payment side panel */}
       {found ? <TxnDrawer detail={toDetailView(found)} closeHref={buildHref(p, { id: null })} /> : null}
     </div>
   )

@@ -16,6 +16,7 @@ import { Panel } from '@/components/dashboard/Panel'
 
 export const metadata = { title: 'Promotions · Merchant Portal' }
 
+// Section: Tabs | Ready-made by NETS and Your own
 /** @param {{own: boolean}} props */
 function Tabs({ own }) {
   return (
@@ -35,6 +36,7 @@ function Tabs({ own }) {
  * @param {{merchant: Awaited<ReturnType<typeof requirePage>>}} props
  */
 async function OwnPromotionsTab({ merchant }) {
+  // Section: Load your own promotions | and the outlets this person may pick
   const [custom, outlets] = await Promise.all([
     listCustomPromotions(merchant.id, { outletId: merchant.outletId ?? null }),
     listOutlets(merchant.id),
@@ -52,10 +54,13 @@ async function OwnPromotionsTab({ merchant }) {
       </div>
       <Tabs own />
       <div className="flex flex-col gap-5" data-testid="own-promotions">
+        {/* Section: Your own promotions stats */}
         <CustomStats rows={rows} />
         <div className="grid min-w-0 gap-5 xl:grid-cols-[minmax(0,1.15fr)_minmax(19rem,0.85fr)]">
+          {/* Section: Your own promotions list and checkout tester */}
           <CustomList rows={rows} outlets={mine} canAct={canAct} />
           <div className="flex min-w-0 flex-col gap-5">
+            {/* Section: Create a promotion */}
             <Panel title="Create a promotion" tech="No code needed">
               {canAct ? (
                 <CreatePromotionForm outlets={mine} lockedOutletId={merchant.outletId ?? null} />
@@ -65,6 +70,7 @@ async function OwnPromotionsTab({ merchant }) {
                 </p>
               )}
             </Panel>
+            {/* Section: Understand the results */}
             <UnderstandResults />
           </div>
         </div>
@@ -84,6 +90,7 @@ export default async function PromotionsPage({ searchParams }) {
   const outletId = selected?.id ?? merchant.outletId ?? null
   const today = sgtDate(new Date().toISOString())
 
+  // Section: Load ready-made promotions | the runs so far and the outlets
   const [runs, outlets] = await Promise.all([
     listPromotionRuns(merchant.id, { outletId: merchant.outletId ?? null }),
     listOutlets(merchant.id),
@@ -104,6 +111,7 @@ export default async function PromotionsPage({ searchParams }) {
 
   return (
     <div className="flex flex-col gap-6">
+      {/* Section: Promotions heading and answer | one sentence on how promotions are doing */}
       <div>
         <h1 className="text-[28px] leading-tight font-bold">Promotions</h1>
         <p className="mt-1 text-[14px] text-ink-3">
@@ -131,8 +139,10 @@ export default async function PromotionsPage({ searchParams }) {
 
       <Tabs own={false} />
 
+      {/* Section: Ready-made promotions board | running now and promotions to take up */}
       <PromotionsBoard running={m.running} cards={m.cards} chips={m.chips} picker={m.picker} />
 
+      {/* Section: Promotion results table */}
       <ResultsTable rows={m.results} />
     </div>
   )

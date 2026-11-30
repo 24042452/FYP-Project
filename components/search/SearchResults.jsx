@@ -30,6 +30,7 @@ export function SearchResults({ q, state, rows, highlight, idPrefix, large = fal
 
   return (
     <div>
+      {/* Section: Searching (loading) */}
       {state === 'loading' ? (
         <p className="flex items-center gap-2 px-4 py-4 text-[15px] text-ink-2">
           <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
@@ -37,18 +38,21 @@ export function SearchResults({ q, state, rows, highlight, idPrefix, large = fal
         </p>
       ) : null}
 
+      {/* Section: Search isn't working (error) */}
       {state === 'error' ? (
         <p role="alert" className="px-4 py-4 text-[15px] text-bad">
           Search isn&apos;t working right now. Please try again.
         </p>
       ) : null}
 
+      {/* Section: No payments match */}
       {state === 'empty' ? (
         <p className="px-4 py-4 text-[15px] text-ink-2">
           No payments match &lsquo;{text}&rsquo;. Try an amount like 12.50 or the start of a reference.
         </p>
       ) : null}
 
+      {/* Section: Matching payments list and See all results */}
       {state === 'ok' ? (
         <ul id={`${idPrefix}-list`} role="listbox" aria-label="Matching payments" className="m-0 list-none p-0">
           {rows.map((r, i) => (
@@ -94,6 +98,7 @@ export function SearchResults({ q, state, rows, highlight, idPrefix, large = fal
         </ul>
       ) : null}
 
+      {/* Section: See all results button (phones) */}
       {large && state === 'ok' ? (
         <button
           type="button"

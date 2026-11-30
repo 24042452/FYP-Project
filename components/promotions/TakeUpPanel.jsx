@@ -21,6 +21,7 @@ function TakeUpForm({ card, picker, onCancel, onStarted }) {
   const { ticked, setTicked } = useOutletTicks(card.choices)
   const none = picker && ticked.length === 0
 
+  // Section: Show result | close the panel and say the promotion started
   useEffect(() => {
     if (state?.ok) onStarted(state.message)
   }, [state, onStarted])
@@ -29,19 +30,23 @@ function TakeUpForm({ card, picker, onCancel, onStarted }) {
     <form action={formAction} className="flex flex-1 flex-col">
       <input type="hidden" name="key" value={card.key} />
       <div className="flex flex-col gap-2 px-5 py-4">
+        {/* Section: What the promotion is */}
         <p className="flex gap-2.5 rounded-lg bg-nets-blue-soft px-3.5 py-3 text-[15px] text-info">
           <Info className="mt-0.5 size-4 flex-none" aria-hidden="true" />
           <span>{card.info}</span>
         </p>
+        {/* Section: Which outlets? */}
         {picker ? (
           <OutletPicker choices={card.choices} ticked={ticked} onChange={setTicked} allLabel="Select all outlets that can run it" />
         ) : null}
+        {/* Section: Error message */}
         {state && !state.ok ? (
           <p role="alert" className="mt-1 text-[14px] font-medium text-bad">
             {state.message}
           </p>
         ) : null}
       </div>
+      {/* Section: Start and Cancel buttons */}
       <div className="mt-auto flex flex-wrap items-center gap-2.5 border-t border-line px-5 pt-4 pb-5">
         <button type="submit" disabled={pending || none} className={declineBtn}>
           <Play className="size-4" aria-hidden="true" />

@@ -25,10 +25,12 @@ const iconBtn =
 export function TopBar({ userName, role, merchantName, onOpenMenu, outletId = null, showOutlet = true, alerts = { unread: 0, items: [] } }) {
   return (
     <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-line bg-page/90 px-4 py-2.5 backdrop-blur md:px-9">
+      {/* Section: Open menu button | phones only */}
       <button type="button" aria-label="Open menu" onClick={onOpenMenu} className={iconBtn + ' md:hidden'}>
         <Menu className="size-5" aria-hidden="true" />
       </button>
 
+      {/* Section: Search */}
       {/* Phones: a search icon that opens a full-screen search sheet. Larger screens: the search box. */}
       <MobileSearch outletId={outletId} showOutlet={showOutlet} triggerClassName={iconBtn + ' md:hidden'} />
       <Suspense fallback={null}>
@@ -37,12 +39,15 @@ export function TopBar({ userName, role, merchantName, onOpenMenu, outletId = nu
 
       <div className="flex-1" />
 
+      {/* Section: Sample data tag */}
       <span className="hidden rounded-full bg-warn-bg px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-warn lg:inline">
         Sample data
       </span>
 
+      {/* Section: Alerts bell */}
       <NotificationBell unread={alerts.unread} items={alerts.items} className={iconBtn} />
 
+      {/* Section: User and role */}
       <div className="hidden items-center gap-2.5 rounded-full border border-line bg-white py-1 pr-2.5 pl-1 sm:flex">
         <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-[#DCE4F7] text-[13px] font-bold text-nets-blue-hover">
           {initials(userName)}
@@ -55,6 +60,7 @@ export function TopBar({ userName, role, merchantName, onOpenMenu, outletId = nu
         </span>
       </div>
 
+      {/* Section: Log out */}
       <form action={signOut}>
         <button
           type="submit"

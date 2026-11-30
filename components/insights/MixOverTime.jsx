@@ -20,13 +20,16 @@ export function MixOverTime({ overTime }) {
   const data = overTime.weeks.map((w, i) => ({ week: shortDay(w), ...Object.fromEntries(overTime.series.map((s) => [s.channel, s.cents[i] / 100])) }))
   return (
     <div data-testid="chart-mix-weeks">
+      {/* Section: Payment type legend */}
       <Legend testId="mix-legend" items={overTime.series.map((s) => ({ label: s.label, colour: colourFor(s.channel) }))} />
+      {/* Section: Weekly bars split by payment type */}
       <div className="mt-2 h-[240px] w-full" aria-hidden="true">
         <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 320, height: 240 }}>
           <BarChart data={data} margin={{ top: 8, right: 4, left: 0, bottom: 0 }} barCategoryGap="20%">
             <CartesianGrid vertical={false} stroke="#EEF2F7" />
             <YAxis tick={TICK} tickLine={false} axisLine={false} width={44} tickFormatter={shortDollars} />
             <XAxis dataKey="week" tick={TICK} tickLine={false} axisLine={{ stroke: '#CBD3DE' }} interval="preserveStartEnd" minTickGap={12} />
+            {/* Section: Week of ... hover figures */}
             <Tooltip
               cursor={{ fill: '#F5F7FA' }}
               content={({ active, payload, label }) =>
@@ -57,6 +60,7 @@ export function MixOverTime({ overTime }) {
           </BarChart>
         </ResponsiveContainer>
       </div>
+      {/* Section: Screen reader list */}
       <ul className="sr-only" aria-label="Sales by payment type, each week">
         {overTime.weeks.map((w, i) => (
           <li key={w}>

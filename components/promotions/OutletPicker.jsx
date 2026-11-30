@@ -26,9 +26,11 @@ export function OutletPicker({ choices, ticked, onChange, allLabel }) {
   const tick = (id, on) => onChange(on ? [...new Set([...ticked, id])] : ticked.filter((x) => x !== id))
 
   const row = 'flex min-h-11 items-start gap-2.5 rounded-lg border px-3 py-2.5 text-[15px]'
+  // Section: Which outlets? | a Select all row and one checkbox per outlet
   return (
     <fieldset className="mt-2 flex flex-col gap-2">
       <legend className="mb-2 text-base font-[650]">Which outlets?</legend>
+      {/* Section: Select all */}
       <label className={`${row} cursor-pointer border-line-strong font-semibold`}>
         <input
           type="checkbox"
@@ -39,6 +41,7 @@ export function OutletPicker({ choices, ticked, onChange, allLabel }) {
         />
         {allLabel}
       </label>
+      {/* Section: One checkbox per outlet | greyed out with the reason when it cannot take it */}
       {choices.map((c) => {
         const on = ticked.includes(c.id)
         return (

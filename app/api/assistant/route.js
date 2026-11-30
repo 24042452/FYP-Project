@@ -29,12 +29,14 @@ const json = (/** @type {unknown} */ body, status = 200) =>
  * @param {Request} request
  */
 export async function POST(request) {
+  // Section: Who is asking | signed in, and allowed to use the assistant (not an outlet login)
   // An expired or unknown session gets a plain 401 (getCurrentMerchant would redirect to the login page).
   const user = await getSessionUser()
   if (!user || !(await findMerchantForUser(user.id))) return json({ error: 'signed_out' }, 401)
   const merchant = await getCurrentMerchant()
   if (!canOpen(merchant, '/assistant')) return json({ error: 'The assistant looks at the whole business, so it is not available for an outlet login.' }, 403)
 
+  // Section: Read the question | 1 to 20 messages, ending with the merchant's question
   let parsed
   try {
     parsed = Body.safeParse(await request.json())
@@ -48,6 +50,7 @@ export async function POST(request) {
   const question = /** @type {string} */ (messages.at(-1)?.content).trim()
   if (!question) return json({ error: 'Please type a question.' }, 400)
 
+  // Section: Quick answers (rules mode) | answers from this merchant's own data, no AI key needed
   const today = sgtDate(new Date().toISOString())
   const tools = makeTools(merchant.id)
   const rules = () => answerWithRules(question, { merchantId: merchant.id, today, tools, tradingName: merchant.tradingName })
@@ -62,6 +65,7 @@ export async function POST(request) {
       return json({ ...a, text: `${NOT_SET_UP}\n\n${a.text}`, suggestions: a.suggestions.length ? a.suggestions : SUGGESTIONS })
     }
 
+    // Section: AI mode | streams the answer as plain text when an AI key is set
     const { default: Anthropic } = await import('@anthropic-ai/sdk')
     const client = new Anthropic({ apiKey: key })
     const gen = streamAiAnswer({ client, tradingName: merchant.tradingName, today, messages, tools })

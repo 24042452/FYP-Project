@@ -26,11 +26,13 @@ const BUSY = 'That outlet already has this offer. Pick another outlet.'
  * @returns {Promise<ActionResult>}
  */
 export async function takeUpOfferAction(_prev, formData) {
+  // Section: Who may act | only the owner or an outlet manager can take up an offer
   const merchant = await requirePage('/offers')
   if (!canTakeUp(merchant)) return { ok: false, message: VIEW_ONLY }
   const user = await getSessionUser()
   if (!user) return { ok: false, message: VIEW_ONLY }
 
+  // Section: Take up checks | the offer suits this business and the picked outlets can take it
   const offer = offerByKey(String(formData.get('key') ?? ''))
   if (!offer || !(/** @type {string[]} */ (offer.categories)).includes(merchant.category)) return { ok: false, message: NOT_FOUND }
 
@@ -42,6 +44,7 @@ export async function takeUpOfferAction(_prev, formData) {
   const suits = (/** @type {string} */ id) => outlets.some((o) => o.id === id && offerSuits(offer, o))
   if (!outletIds.every(suits)) return { ok: false, message: BAD_OUTLET }
 
+  // Section: Save the take-up | active at the picked outlets for the offer's months
   const day = sgtDate(new Date().toISOString())
   const res = await takeUpOffer(merchant.id, { key: offer.key, months: offer.months, outletIds, userId: user.id, today: day })
   if (!res.ok) return { ok: false, message: res.reason === 'busy' ? BUSY : BAD_OUTLET }

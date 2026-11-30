@@ -10,11 +10,13 @@ import { EmptyState } from '@/components/dashboard/Panel'
  * @param {{rows: import('@/lib/disputes/view').RefundView[]}} props
  */
 export function RefundsTable({ rows }) {
+  // Section: Payout column | plain text when paid, blue pill when still to come
   // Paid: plain text (money leaving is not a success state). Still to come: a blue pill.
   const payoutCell = (/** @type {import('@/lib/disputes/view').RefundView['payout']} */ p) =>
     p.paid ? <span className="text-ink-2">{p.text}</span> : <Pill tone="info">{p.text}</Pill>
   return (
     <section aria-labelledby="refunds-h" className="min-w-0 rounded-[12px] border border-line bg-white shadow-panel">
+      {/* Section: Refunds heading and Download Excel */}
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 pt-3 sm:px-5 sm:pt-[10px]">
         <h2 id="refunds-h" className="py-1 text-[17px] font-semibold">
           Refunds <span className="ml-1 text-[13px] font-normal text-ink-3">Last 3 months</span>
@@ -29,12 +31,14 @@ export function RefundsTable({ rows }) {
           </a>
         ) : null}
       </div>
+      {/* Section: Refunds | empty message when there are none */}
       {rows.length === 0 ? (
         <div className="p-4 sm:p-5">
           <EmptyState>No refunds in the last 3 months.</EmptyState>
         </div>
       ) : (
         <>
+          {/* Section: Refunds table (desktop) */}
           <div className="mt-2 hidden overflow-x-auto sm:block">
           <table className="w-full border-collapse text-[15px]">
             <thead>
@@ -65,6 +69,7 @@ export function RefundsTable({ rows }) {
             </tbody>
           </table>
           </div>
+          {/* Section: Refunds list (phones) */}
           <ul className="m-0 mt-2 list-none p-0 sm:hidden" aria-label="Refunds">
             {rows.map((r) => (
               <li key={r.id} className="border-t border-line">

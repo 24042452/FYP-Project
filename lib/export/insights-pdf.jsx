@@ -6,6 +6,7 @@ import { insightsSections } from './insights-content.js'
 // Insights as a PDF: a heading, then for each tab its charts drawn as labelled bars with the "how to read this"
 // line, and the suggestions. A full report adds a cover and a one-page summary (see renderInsightsPdf).
 
+// Section: PDF colours and styles
 const BLUE = '#0B4DB8'
 const GREY = '#CBD5E1'
 const LEVELS = ['#F1F4F8', '#DCE6F7', '#A8C3F0', '#4F7FD6', '#0B4DB8']
@@ -34,6 +35,7 @@ const s = StyleSheet.create({
 
 const BAR_W = 250
 
+// Section: PDF-safe text | ▲ and ▼ become + and -
 /**
  * The PDF's built-in font cannot draw ▲ or ▼, so changes read "+8.7%" and "-2.3%" in the PDF (Excel keeps the arrows).
  * @param {unknown} t
@@ -43,6 +45,7 @@ export function pdfSafe(t) {
   return String(t ?? '').replace(/▲ ?/g, '+').replace(/▼ ?/g, '-').replace(/−/g, '-')
 }
 
+// Section: Bar chart drawing
 /** @param {{items: {label: string, value: number, text: string}[]}} props */
 function Bars({ items }) {
   const max = Math.max(1, ...items.map((i) => i.value))
@@ -58,6 +61,7 @@ function Bars({ items }) {
   ))
 }
 
+// Section: This vs before bars drawing
 /** @param {{labels: {this: string, before: string}, items: {label: string, a: number, b: number}[]}} props */
 function Pairs({ labels, items }) {
   const max = Math.max(1, ...items.flatMap((i) => [i.a, i.b]))
@@ -85,6 +89,7 @@ function Pairs({ labels, items }) {
   )
 }
 
+// Section: Sales by hour grid drawing
 /** @param {{hours: string[], rows: {label: string, levels: number[]}[]}} props */
 function Heat({ hours, rows }) {
   const cell = Math.min(22, Math.floor(400 / Math.max(1, hours.length)))
@@ -112,6 +117,7 @@ function Heat({ hours, rows }) {
   )
 }
 
+// Section: Figures table
 /** A table of the figures behind a chart (money columns formatted). @param {{chart: import('./insights-content.js').Chart}} props */
 function Table({ chart }) {
   return (
@@ -136,6 +142,7 @@ function Table({ chart }) {
   )
 }
 
+// Section: One chart | title, how to read it, drawing and figures
 /** @param {{chart: import('./insights-content.js').Chart}} props */
 function Chart({ chart }) {
   const v = chart.viz
@@ -175,6 +182,7 @@ export function InsightsPdf({ loaded, tabs, header, full }) {
   )
   return (
     <Document title={`Insights · ${header.business}`}>
+      {/* Section: Cover page (full report) */}
       {full ? (
         <Page size="A4" style={s.page}>
           <View style={s.cover}>
@@ -187,6 +195,7 @@ export function InsightsPdf({ loaded, tabs, header, full }) {
           {footer}
         </Page>
       ) : null}
+      {/* Section: Summary page (full report) */}
       {full ? (
         <Page size="A4" style={s.page}>
           <Heading header={header} />
@@ -208,6 +217,7 @@ export function InsightsPdf({ loaded, tabs, header, full }) {
               ))}
             </View>
           ) : null}
+          {/* Section: Top suggestions */}
           <Text style={[s.title, { marginTop: 16 }]}>Top suggestions</Text>
           {(loaded.overviewSuggestions ?? loaded.suggestions ?? []).slice(0, 3).map((x) => (
             <View key={x.id + x.title} style={{ marginTop: 6 }} wrap={false}>
@@ -219,6 +229,7 @@ export function InsightsPdf({ loaded, tabs, header, full }) {
           {footer}
         </Page>
       ) : null}
+      {/* Section: One page per tab */}
       {sections.map((sec) => (
         <Page key={sec.tab} size="A4" style={s.page}>
           <Heading header={header} />

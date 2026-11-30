@@ -19,6 +19,7 @@ export default async function InvoicesPage({ searchParams }) {
   const sp = await searchParams
   const openId = Array.isArray(sp?.open) ? sp.open[0] : sp?.open
 
+  // Section: Load the bills | each NETS invoice and its charges
   const invoices = await listInvoices(merchant.id)
   const linesById = await listInvoiceLines(
     merchant.id,
@@ -28,12 +29,14 @@ export default async function InvoicesPage({ searchParams }) {
 
   return (
     <div className="flex flex-col gap-5 sm:gap-6">
+      {/* Section: Bills & charges heading */}
       <div>
         <h1 className="text-[28px] leading-tight font-bold">Bills &amp; charges</h1>
         <p className="mt-1 text-[14px] text-ink-3">Invoices · what NETS charges you each month</p>
       </div>
       <MerchantWideNote />
 
+      {/* Section: Bills list | one row per month; open it to see what is in this bill */}
       <section className="min-w-0 overflow-hidden rounded-[12px] border border-line bg-white shadow-panel">
         {m.isEmpty ? (
           <div className="p-4 sm:p-5">
@@ -58,6 +61,7 @@ export default async function InvoicesPage({ searchParams }) {
                   </summary>
 
                   <div className="px-4 pb-4 sm:px-5 sm:pb-5">
+                    {/* Section: Charges in this bill */}
                     {r.lines.length === 0 ? (
                       <p className="text-[14px] text-ink-3">No charges listed for this bill.</p>
                     ) : (
@@ -82,6 +86,7 @@ export default async function InvoicesPage({ searchParams }) {
                         What are MDR fees? They are the small fee NETS charges on each card or QR payment you take.
                       </p>
                     ) : null}
+                    {/* Section: Download PDF and Pay now */}
                     <div className="mt-4 flex flex-wrap gap-2">
                       <a href={r.pdfHref} download={r.filename} className={secondary}>
                         Download PDF

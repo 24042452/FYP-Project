@@ -23,6 +23,7 @@ const BATCH = 1000
 /** 1x1 PNG used as a stand-in for evidence files. */
 const PLACEHOLDER_PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64')
 
+// Section: Kopi Corner franchise group and head office login
 /** The franchise group and its head-office owner. */
 const KOPI_GROUP = {
   groupId: '33333333-3333-4333-8333-333333333333',
@@ -31,6 +32,7 @@ const KOPI_GROUP = {
 }
 
 export const DEMOS = [
+  // Section: Ah Hock Chicken Rice (hawker, 1 stall)
   {
     profile: 'hawker',
     seed: 1001,
@@ -45,6 +47,7 @@ export const DEMOS = [
     gst: 0,
     serialPrefix: 'AH',
   },
+  // Section: Tan & Sons Retail (3 outlets incl. online)
   {
     profile: 'retail',
     seed: 2002,
@@ -61,6 +64,7 @@ export const DEMOS = [
     gst: 1,
     serialPrefix: 'TS',
   },
+  // Section: Kopi Corner East (owner and outlet manager logins)
   // Kopi Corner: a franchise (3 tiers). Head office sees all three franchisees; East has an owner and an outlet manager.
   {
     profile: 'cafe',
@@ -85,6 +89,7 @@ export const DEMOS = [
     gst: 1,
     serialPrefix: 'KE',
   },
+  // Section: Kopi Corner West (one late payout)
   {
     profile: 'cafe',
     seed: 4004,
@@ -102,6 +107,7 @@ export const DEMOS = [
     gst: 0,
     serialPrefix: 'KW',
   },
+  // Section: Kopi Corner North (healthy, no problems)
   {
     profile: 'cafe',
     seed: 5005,
@@ -131,6 +137,7 @@ async function bulk(conn, table, columns, rows) {
   }
 }
 
+// Section: Demo logins | create or refresh, and log out old sessions
 /**
  * Create or refresh one demo login, and log out any old sessions it had.
  * @param {import('mysql2/promise').Connection} conn
@@ -157,6 +164,7 @@ async function seedGroup(conn, group, password) {
   await conn.query("INSERT INTO group_users (group_id, user_id, role) VALUES (?, ?, 'hq_owner')", [group.groupId, group.hq.userId])
 }
 
+// Section: Starting promotions and offer for each demo business
 /**
  * The promotions and offer each demo business starts with: its 2 finished promotions (from the dataset),
  * one running NETS QR promotion (started 6 days ago, 4 weeks long; Tan & Sons at Tampines Mall only so its
@@ -178,6 +186,7 @@ export function planPromotionsAndOffer(demo, data, today) {
   }
 }
 
+// Section: Load one demo business | deletes it and inserts it again in one transaction
 async function seedMerchant(conn, demo, password, nowIso, today) {
   const data = trimFuture(
     generateDataset({ profile: demo.profile, seed: demo.seed, start: START, end: today, today, outlets: demo.outlets, recentDelay: demo.recentDelay, anomalies: demo.anomalies }),
@@ -195,6 +204,7 @@ async function seedMerchant(conn, demo, password, nowIso, today) {
       [m, demo.mid, demo.groupId ?? null, demo.legal_name, demo.trading_name, demo.uen, demo.category, demo.gst],
     )
 
+    // Section: Outlets, logins and terminals (TID)
     await bulk(conn, 'outlets', ['outlet_id', 'merchant_id', 'name', 'address', 'is_online'],
       data.outlets.map((o) => [o.id, m, o.name, o.address, o.online ? 1 : 0]))
     for (const u of demo.users) {
@@ -203,6 +213,7 @@ async function seedMerchant(conn, demo, password, nowIso, today) {
     }
     await bulk(conn, 'terminals', ['terminal_id', 'tid', 'merchant_id', 'outlet_id', 'serial_no', 'model', 'status'],
       data.terminals.map((t, i) => [t.id, `${demo.tidPrefix}${String(i + 1).padStart(4, '0')}`, m, t.outlet_id, `${demo.serialPrefix}-${String(i + 1).padStart(4, '0')}`, 'NETS Smart Terminal', 'active']))
+    // Section: Payouts and payments
     await bulk(conn, 'settlements',
       ['settlement_id', 'merchant_id', 'business_date', 'channel', 'gross_cents', 'fee_cents', 'net_cents', 'status', 'expected_date', 'paid_date', 'bank_ref', 'refund_cents'],
       data.settlements.map((s) => [s.id, m, s.business_date, s.channel, s.gross_cents, s.fee_cents, s.net_cents, s.status,
@@ -211,6 +222,7 @@ async function seedMerchant(conn, demo, password, nowIso, today) {
       ['transaction_id', 'merchant_id', 'outlet_id', 'terminal_id', 'stan', 'channel', 'status', 'amount_cents', 'fee_cents', 'failure_code', 'settlement_id', 'created_at'],
       data.transactions.map((t) => [t.id, m, t.outlet_id, t.terminal_id, t.stan, t.channel, t.status, t.amount_cents, t.fee_cents,
         t.failure_code, t.settlement_id, dt(t.created_at)]))
+    // Section: Refunds, disputes and evidence files
     await bulk(conn, 'refunds',
       ['refund_id', 'merchant_id', 'transaction_id', 'amount_cents', 'reason', 'refunded_at', 'settlement_id'],
       data.refunds.map((r) => [r.id, m, r.transaction_id, r.amount_cents, r.reason, dt(r.refunded_at), r.settlement_id]))
@@ -229,6 +241,7 @@ async function seedMerchant(conn, demo, password, nowIso, today) {
     }
     await bulk(conn, 'dispute_files',
       ['dispute_file_id', 'dispute_id', 'merchant_id', 'file_name', 'mime_type', 'size_bytes', 'data', 'uploaded_at'], fileRows)
+    // Section: Bills and bill lines
     await bulk(conn, 'invoices', ['invoice_id', 'merchant_id', 'period', 'total_cents', 'status', 'due_date'],
       data.invoices.map((v) => [v.id, m, v.period, v.total_cents, v.status, v.due_date]))
     await bulk(conn, 'invoice_lines',
@@ -239,6 +252,7 @@ async function seedMerchant(conn, demo, password, nowIso, today) {
         const qty = rental ? data.terminals.length : 1
         return [l.id, m, l.invoice_id, type, l.channel ?? null, l.description, qty, rental ? l.amount_cents / qty : null, l.amount_cents]
       }))
+    // Section: Promotions, offers and your own promotions
     const plan = planPromotionsAndOffer(demo, data, today)
     const runRows = plan.runs.map((r) => ({ ...r, runId: randomUUID() }))
     await bulk(conn, 'promotion_runs', ['promotion_run_id', 'merchant_id', 'promotion_key', 'channel', 'starts_on', 'ends_on', 'started_by', 'created_at'],
@@ -272,6 +286,7 @@ async function seedMerchant(conn, demo, password, nowIso, today) {
   }
 }
 
+// Section: Alerts | the demo business's starting alerts
 /**
  * Build the merchant's nudges from what is now in the database and insert them (unread).
  * The inputs are gathered here (admin connection) because lib/data is server-only.
@@ -322,6 +337,7 @@ async function seedNudges(conn, merchantId, nowIso, today) {
   return nudges.length
 }
 
+// Section: Run the seed | every demo business, then the help centre
 async function main() {
   const url = process.env.DATABASE_ADMIN_URL
   const password = process.env.DEMO_PASSWORD

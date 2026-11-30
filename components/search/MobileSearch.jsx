@@ -24,6 +24,7 @@ export function MobileSearch({ outletId, showOutlet = true, triggerClassName }) 
   const [text, setText] = useState('')
   const { state, rows } = useTxnSearch(open ? text : '', outletId)
 
+  // Section: Open and close the search sheet | with the phone's Back button
   function openSheet() {
     setText('')
     window.history.pushState({ ...window.history.state, searchSheet: true }, '', window.location.href)
@@ -66,6 +67,7 @@ export function MobileSearch({ outletId, showOutlet = true, triggerClassName }) 
         else closeSheet()
       }}
     >
+      {/* Section: Search icon (opens the sheet) */}
       <SheetTrigger asChild>
         <button type="button" aria-label="Search payments" className={triggerClassName}>
           <Search className="size-5" aria-hidden="true" />
@@ -83,6 +85,7 @@ export function MobileSearch({ outletId, showOutlet = true, triggerClassName }) 
         <SheetTitle className="sr-only">Search payments</SheetTitle>
         <SheetDescription className="sr-only">Type an amount like 12.50 or the start of a payment reference.</SheetDescription>
 
+        {/* Section: Search payments box and Cancel */}
         <form
           role="search"
           action="/transactions"
@@ -122,6 +125,7 @@ export function MobileSearch({ outletId, showOutlet = true, triggerClassName }) 
           </button>
         </form>
 
+        {/* Section: Search results or hint */}
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           {shouldSearch(text) ? (
             <SearchResults

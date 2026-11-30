@@ -26,6 +26,7 @@ export function NotificationBell({ unread, items, className }) {
 
   const label = unread > 0 ? `Alerts, ${unread} new` : 'Alerts'
 
+  // Section: Open an alert | marks it read, then goes to its page
   /** @param {BellItem} item */
   const open = (item) =>
     startTransition(async () => {
@@ -38,6 +39,7 @@ export function NotificationBell({ unread, items, className }) {
 
   return (
     <DropdownMenu>
+      {/* Section: Bell button | with the red count of new alerts */}
       <DropdownMenuTrigger asChild>
         <button type="button" aria-label={label} className={className}>
           <Bell className="size-5" aria-hidden="true" />
@@ -51,11 +53,13 @@ export function NotificationBell({ unread, items, className }) {
           )}
         </button>
       </DropdownMenuTrigger>
+      {/* Section: Alerts dropdown */}
       <DropdownMenuContent
         align="end"
         collisionPadding={12}
         className="w-[min(22rem,calc(100vw-1.5rem))] bg-white p-0"
       >
+        {/* Section: Alerts header | Mark all as read */}
         <div className="flex min-h-11 items-center justify-between gap-3 border-b border-line px-3">
           <span className="text-[15px] font-semibold text-ink">Alerts</span>
           {unread > 0 && (
@@ -73,6 +77,7 @@ export function NotificationBell({ unread, items, className }) {
             </DropdownMenuItem>
           )}
         </div>
+        {/* Section: Alerts list | or Nothing new right now */}
         {items.length === 0 ? (
           <p className="px-3 py-6 text-center text-[14px] text-ink-3">Nothing new right now</p>
         ) : (

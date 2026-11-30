@@ -11,6 +11,7 @@ import { Pill } from '@/components/dashboard/Pill'
 // Voucher partners (built by Lai Wei Jun Samuel): two made-up issuers and a preview of one bill split between
 // a voucher and a NETS payment. Nothing is saved or sent anywhere; no issuer API is called.
 
+// Section: Demo voucher issuers | made-up partners with sample balances
 const DEMO_ISSUERS = [
   { id: 'citysquare', name: 'CitySquare Mall Gift Card', category: 'Shopping mall', flow: 'Balance check · partial redemption', sampleBalanceCents: 5000 },
   { id: 'kopi-corner', name: 'Kopi Corner eVoucher', category: 'Food and beverage', flow: 'Voucher · NETS split payment', sampleBalanceCents: 2500 },
@@ -41,6 +42,7 @@ export function VoucherSplit() {
   const [voucherTender, setVoucherTender] = useState('NETS QR')
   const [simulated, setSimulated] = useState(false)
 
+  // Section: Split maths | the voucher pays up to its balance, NETS pays the rest
   const billCents = moneyInputToCents(voucherTotal)
   const balanceCents = moneyInputToCents(voucherBalance, { allowZero: true })
   const issuer = DEMO_ISSUERS.find((i) => i.id === selectedIssuerId) ?? DEMO_ISSUERS[0]
@@ -56,6 +58,7 @@ export function VoucherSplit() {
   return (
     <div className="flex flex-col gap-5" data-testid="voucher-partners">
       <section aria-label="Voucher integration status" className="grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
+        {/* Section: Connected issuer voucher network */}
         <Panel title="Connected issuer voucher network" tech="Demo view">
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-nets-blue-soft p-3">
             <div>
@@ -64,6 +67,7 @@ export function VoucherSplit() {
             </div>
             <Pill tone="info">Connected · demo</Pill>
           </div>
+          {/* Section: Issuer cards | Use in split example */}
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {DEMO_ISSUERS.map((item) => {
               const selected = selectedIssuerId === item.id
@@ -107,6 +111,7 @@ export function VoucherSplit() {
             flow and provider onboarding. The issuer, not NETS, would check balance, expiry and redemption.
           </div>
         </Panel>
+        {/* Section: Keep the money clear */}
         <Panel title="Keep the money clear" tech="Separate reconciliation">
           <ul className="m-0 flex list-none flex-col gap-3 p-0 text-[14px] text-ink-2">
             <li>
@@ -122,6 +127,7 @@ export function VoucherSplit() {
         </Panel>
       </section>
 
+      {/* Section: Try a split-payment example */}
       <Panel title="Try a split-payment example" tech="Demo only">
         <p className="mb-4 text-[14px] text-ink-2">Change the sample basket and voucher balance. No card number or QR is collected and no money is moved.</p>
         <div className="grid gap-4 sm:grid-cols-3">
@@ -144,6 +150,7 @@ export function VoucherSplit() {
             </select>
           </Field>
         </div>
+        {/* Section: Amount check | asks for valid amounts */}
         {billCents === null || balanceCents === null ? (
           <p role="alert" className="mt-3 text-[14px] font-medium text-bad">
             Enter valid amounts using up to two decimal places.
@@ -153,6 +160,7 @@ export function VoucherSplit() {
           <WalletCards size={17} aria-hidden="true" /> Simulate the split
         </button>
 
+        {/* Section: Split result | Issuer voucher plus the rest on NETS */}
         {simulated && billCents !== null && balanceCents !== null ? (
           <div
             className="mt-5 grid animate-in gap-4 rounded-xl border border-line bg-page p-4 duration-300 fade-in slide-in-from-bottom-2 motion-reduce:animate-none sm:grid-cols-[1fr_auto_1fr] sm:items-center"
@@ -177,6 +185,7 @@ export function VoucherSplit() {
         ) : null}
       </Panel>
 
+      {/* Section: Concept only note */}
       <p className="text-[12px] leading-relaxed text-ink-3">
         Concept only. Actual voucher acceptance depends on issuer and terminal integrations, provider contracts, settlement design and compliance review. Do not enter real
         card details here.

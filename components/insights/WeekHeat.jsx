@@ -34,11 +34,13 @@ export function WeekHeat({ heat, nav = null }) {
     <section aria-labelledby="week-heat-h" className="min-w-0 rounded-[12px] border border-line bg-white px-4 pt-4 pb-4 shadow-panel sm:px-5 sm:pt-[18px] sm:pb-5" data-testid="week-heat">
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
         <div className="min-w-0">
+          {/* Section: Sales by hour heading */}
           <h2 id="week-heat-h" className="text-[17px] font-semibold">
             Sales by hour
             <span className="ml-2 text-[13px] font-normal text-ink-3">Real sales in each hour of the week</span>
           </h2>
         </div>
+        {/* Section: Week picker (This week, Last week, Compare with the week before) */}
         {nav ? (
           <div className="flex flex-wrap items-center gap-2">
             <nav aria-label="Week" className="inline-flex rounded-lg border border-line-strong bg-white p-0.5">
@@ -73,17 +75,20 @@ export function WeekHeat({ heat, nav = null }) {
         ) : null}
       </div>
 
+      {/* Section: How to read this */}
       <p className="m-0 mt-2 text-[13px] text-ink-3">
         How to read this: each square is one hour on one day. The darker the blue, the more you sold in that hour.
         {heat.anyNotYet ? ' Squares with grey stripes have not happened yet.' : ''}
       </p>
 
+      {/* Section: Compare with the week before sentence */}
       {heat.compare ? (
         <p className="m-0 mt-3 text-[15px] text-ink-2" data-testid="heat-compare">
           {heat.compare.text}
         </p>
       ) : null}
 
+      {/* Section: Legend (Sales in an hour) */}
       <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12px] text-ink-2" data-testid="heat-legend">
         <span className="font-semibold text-ink">Sales in an hour:</span>
         {heat.legend.map((l) => (
@@ -100,6 +105,7 @@ export function WeekHeat({ heat, nav = null }) {
         ) : null}
       </div>
 
+      {/* Section: Phone switch between the two weeks */}
       {two ? (
         <div role="group" aria-label="Which week" className="mt-3 inline-flex rounded-lg border border-line-strong bg-white p-0.5 lg:hidden">
           {heat.grids.map((g, i) => (
@@ -110,6 +116,7 @@ export function WeekHeat({ heat, nav = null }) {
         </div>
       ) : null}
 
+      {/* Section: Week grids */}
       <div className={`mt-3 grid gap-5 ${two ? 'lg:grid-cols-2' : ''}`}>
         {heat.grids.map((g, i) => (
           <div key={g.title} className={`min-w-0 ${two && i !== shown ? 'max-lg:hidden' : ''}`}>

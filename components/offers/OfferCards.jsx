@@ -28,6 +28,7 @@ export function OfferCards({ cards, chips, onTakeUp }) {
   const [filter, setFilter] = useState('all')
   const shown = filter === 'all' ? cards : cards.filter((c) => c.kind === filter)
 
+  // Section: Offers for you | kind-of-offer chips and a grid of cards
   return (
     <section aria-labelledby="for-you-h" className="flex min-w-0 flex-col gap-3">
       {/* Title left, filter chips right on wide screens (they wrap below it on phones). */}
@@ -37,6 +38,7 @@ export function OfferCards({ cards, chips, onTakeUp }) {
         </h2>
         {chips.length > 2 ? <FilterChips chips={chips} value={filter} onChange={setFilter} label="Kind of offer" /> : null}
       </div>
+      {/* Section: Offer cards */}
       <ul key={filter} className="fx-in m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
         {shown.map((c) => (
           <li
@@ -54,6 +56,7 @@ export function OfferCards({ cards, chips, onTakeUp }) {
               <CalendarDays className="size-3.5 flex-none" aria-hidden="true" />
               {c.length}
             </p>
+            {/* Section: Take up button | or a note, or the green Active until line */}
             <div className="mt-auto flex flex-col gap-1.5 pt-1.5">
               {c.note ? <p className="text-[13px] text-ink-3">{c.note}</p> : null}
               {c.can ? (

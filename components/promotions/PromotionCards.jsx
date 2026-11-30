@@ -19,6 +19,7 @@ export function PromotionCards({ cards, chips, onTakeUp }) {
   const [filter, setFilter] = useState('all')
   const shown = filter === 'all' ? cards : cards.filter((c) => c.channel === filter)
 
+  // Section: Promotions you can start | payment-type chips and a grid of cards
   return (
     <section aria-labelledby="start-h" className="flex min-w-0 flex-col gap-3">
       {/* Title left, filter chips right on wide screens (they wrap below it on phones). */}
@@ -30,6 +31,7 @@ export function PromotionCards({ cards, chips, onTakeUp }) {
           <FilterChips chips={chips} value={filter} onChange={setFilter} label="Payment type" />
         ) : null}
       </div>
+      {/* Section: Promotion cards */}
       <ul key={filter} className="fx-in m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
         {shown.map((c) => (
           <li
@@ -40,6 +42,7 @@ export function PromotionCards({ cards, chips, onTakeUp }) {
             <ChannelTag>{c.channelLabel}</ChannelTag>
             <h3 className="text-[17px] leading-snug font-[650]">{c.name}</h3>
             <p className="text-[14px] text-ink-2">{c.when}</p>
+            {/* Section: Take up button | or a grey note saying why it cannot be taken up */}
             <div className="mt-auto flex flex-col gap-1.5 pt-1.5">
               {c.note ? <p className="text-[13px] text-ink-3">{c.note}</p> : null}
               {c.can ? (

@@ -27,6 +27,7 @@ export function PromotionsBoard({ running, cards, chips, picker }) {
 
   const card = cards.find((c) => c.key === panelKey) ?? null
 
+  // Section: Status line | the green message after starting or stopping a promotion
   const say = useCallback((/** @type {string} */ msg) => {
     setMessage(msg)
     requestAnimationFrame(() => statusRef.current?.focus({ preventScroll: true }))
@@ -41,6 +42,7 @@ export function PromotionsBoard({ running, cards, chips, picker }) {
 
   return (
     <>
+      {/* Section: Running now */}
       <section aria-labelledby="running-h" className="flex min-w-0 flex-col gap-3">
         <h2 id="running-h" className="text-[17px] font-semibold">
           Running now
@@ -66,6 +68,7 @@ export function PromotionsBoard({ running, cards, chips, picker }) {
         )}
       </section>
 
+      {/* Section: Promotions you can start */}
       <PromotionCards
         cards={cards}
         chips={chips}
@@ -76,6 +79,7 @@ export function PromotionsBoard({ running, cards, chips, picker }) {
         }}
       />
 
+      {/* Section: Take up panel */}
       <TakeUpPanel card={card} open={open} openCount={openCount} picker={picker} onOpenChange={setOpen} onStarted={onStarted} />
     </>
   )

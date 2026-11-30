@@ -41,6 +41,7 @@ export function TxnDrawer({ detail, closeHref, moreHref, moreLabel, notice }) {
   const [open, setOpen] = useState(true)
   const timer = useRef(/** @type {ReturnType<typeof setTimeout> | null} */ (null))
 
+  // Section: Open and close the drawer | slides out before the address changes
   // A different payment opened while this one is showing: show it open again.
   const [shownId, setShownId] = useState(detail.id)
   if (shownId !== detail.id) {
@@ -65,6 +66,7 @@ export function TxnDrawer({ detail, closeHref, moreHref, moreLabel, notice }) {
         className="overflow-y-auto data-[side=right]:w-full data-[side=right]:sm:max-w-md data-[side=right]:data-open:slide-in-from-right-full data-[side=right]:data-closed:slide-out-to-right-full data-open:duration-300 data-closed:duration-300 motion-reduce:data-open:animate-none motion-reduce:data-closed:animate-none"
       >
         <>
+            {/* Section: Payment details header (status, amount, date) */}
             <SheetHeader className="gap-2 border-b border-line p-5 pr-14">
               <span className={`inline-flex w-fit items-center rounded-full px-3 py-[3px] text-[13px] font-semibold ${PILL[detail.pill.tone]}`}>
                 {detail.pill.label}
@@ -72,6 +74,7 @@ export function TxnDrawer({ detail, closeHref, moreHref, moreLabel, notice }) {
               <SheetTitle className="text-[32px] leading-tight font-semibold tabular-nums">{detail.amount}</SheetTitle>
               <SheetDescription className="text-[15px]">{detail.when}</SheetDescription>
             </SheetHeader>
+            {/* Section: Payment notice (e.g. disputed) */}
             {notice ? (
               <div data-testid="payment-notice" className={`mx-5 flex gap-3 rounded-lg px-3.5 py-3 text-[15px] ${BOX[notice.tone ?? 'warn']}`}>
                 <AlertTriangle className="mt-0.5 size-4 flex-none" aria-hidden="true" />
@@ -82,6 +85,7 @@ export function TxnDrawer({ detail, closeHref, moreHref, moreLabel, notice }) {
                 </div>
               </div>
             ) : null}
+            {/* Section: What happened and What to do */}
             <div className="flex flex-col gap-3 px-5">
               <h3 className="text-base font-semibold">What happened</h3>
               <p className={`rounded-lg px-3.5 py-3 text-[15px] ${BOX[detail.plainTone]}`}>{detail.plain}</p>
@@ -91,6 +95,7 @@ export function TxnDrawer({ detail, closeHref, moreHref, moreLabel, notice }) {
                 </p>
               ) : null}
             </div>
+            {/* Section: Payment facts (reference, outlet, terminal and more) */}
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2.5 px-5 py-2 text-[15px]">
               {detail.kv.map(([k, v]) => (
                 <div key={k} className="contents">
@@ -99,6 +104,7 @@ export function TxnDrawer({ detail, closeHref, moreHref, moreLabel, notice }) {
                 </div>
               ))}
             </dl>
+            {/* Section: Open the full page link */}
             {moreHref ? (
               <div className={`px-5 ${detail.assistantHref ? '' : 'pb-6'}`}>
                 <Link
@@ -109,6 +115,7 @@ export function TxnDrawer({ detail, closeHref, moreHref, moreLabel, notice }) {
                 </Link>
               </div>
             ) : null}
+            {/* Section: Ask the assistant about this */}
             {detail.assistantHref ? (
               <div className="px-5 pb-6">
                 <Link

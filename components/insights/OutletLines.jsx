@@ -23,13 +23,16 @@ export function OutletLines({ lines }) {
   }))
   return (
     <div data-testid="chart-outlet-lines">
+      {/* Section: Outlet names legend */}
       <Legend testId="outlet-legend" items={lines.series.map((s, i) => ({ label: s.name, colour: SERIES[i % SERIES.length] }))} />
+      {/* Section: Sales by week lines chart */}
       <div className="mt-2 h-[240px] w-full" aria-hidden="true">
         <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 320, height: 240 }}>
           <LineChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
             <CartesianGrid vertical={false} stroke="#EEF2F7" />
             <YAxis tick={TICK} tickLine={false} axisLine={false} width={44} tickFormatter={shortDollars} />
             <XAxis dataKey="week" tick={TICK} tickLine={false} axisLine={{ stroke: '#CBD3DE' }} interval="preserveStartEnd" minTickGap={12} />
+            {/* Section: Week of ... hover figures */}
             <Tooltip
               content={({ active, payload, label }) =>
                 active && payload?.length ? (
@@ -50,6 +53,7 @@ export function OutletLines({ lines }) {
           </LineChart>
         </ResponsiveContainer>
       </div>
+      {/* Section: Screen reader list */}
       <ul className="sr-only" aria-label="Sales by week for each outlet">
         {lines.series.map((s) => (
           <li key={s.id}>

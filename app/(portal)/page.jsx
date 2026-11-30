@@ -45,6 +45,7 @@ export default async function HomePage({ searchParams }) {
   const range = periodRange(kind, today)
   const chart = chartRange(kind, today)
 
+  // Section: Load the Home data | sales, fees, payouts and the latest check-up, for the picked outlet and period
   const [currRows, prevRows, todayRows, chartRows, heat, fees, settlements, settlementSummary, recon] = await Promise.all([
     getDailySales(merchant.id, range.from, range.to, outletId),
     getDailySales(merchant.id, range.prevFrom, range.prevToDate, outletId),
@@ -57,6 +58,7 @@ export default async function HomePage({ searchParams }) {
     getLatestRunSummary(merchant.id, outletId),
   ])
 
+  // Section: Outlet share of payouts | Money to your bank for one outlet
   // With an outlet picked, the bank figures are that outlet's share of each NETS payout.
   let settlementList = settlements
   let settlementTotals = settlementSummary
@@ -84,6 +86,7 @@ export default async function HomePage({ searchParams }) {
     canLink: can,
   })
 
+  // Section: This week in numbers data
   // Like for like, the same rows as the headline: the period so far against the same days before it.
   const numbers = buildNumbersModel({ kind, currRows, prevRows })
 
@@ -91,6 +94,7 @@ export default async function HomePage({ searchParams }) {
 
   return (
     <div className="flex flex-col gap-5 sm:gap-6">
+      {/* Section: Greeting and headline | the answer first, with the Today / This week / This month switch */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <SwitchFx fxKey={fxKey} variant="ring" className="-mx-2 -my-1 px-2 py-1">
           <Headline greeting={m.greeting} headline={m.headline} subline={m.subline} />
@@ -106,19 +110,24 @@ export default async function HomePage({ searchParams }) {
       </div>
 
       <SwitchFx fxKey={fxKey} variant="panels" className="flex flex-col gap-5 sm:gap-6">
+      {/* Section: Business health score */}
       <HealthTag tags={m.tags} />
 
+      {/* Section: Summary tiles */}
       <section aria-label="Summary" className="grid grid-cols-1 divide-y divide-line rounded-[12px] border border-line bg-white shadow-panel sm:grid-cols-3 sm:divide-x sm:divide-y-0">
         {m.tiles.map((t) => (
           <StatTile key={t.label} {...t} />
         ))}
       </section>
 
+      {/* Section: This week in numbers */}
       {numbers.hasData ? <NumbersPanel model={numbers} /> : null}
 
+      {/* Section: Where your money went | sales, NETS fees, to your bank */}
       <MoneyFlow flow={m.flow} />
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        {/* Section: Sales chart | with Explain this */}
         <Panel
           title={m.chart.title}
           action={
@@ -135,12 +144,14 @@ export default async function HomePage({ searchParams }) {
             <EmptyState>No sales yet for this period</EmptyState>
           )}
         </Panel>
+        {/* Section: How customers paid */}
         <Panel title="How customers paid">
           {m.mix.length > 0 ? <ChannelBars mix={m.mix} /> : <EmptyState>No sales yet for this period</EmptyState>}
         </Panel>
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        {/* Section: Money to your bank */}
         <Panel
           title="Money to your bank"
           tech="Settlements"
@@ -160,6 +171,7 @@ export default async function HomePage({ searchParams }) {
           )}
         </Panel>
         <div className="flex flex-col gap-5">
+          {/* Section: Needs your attention */}
           <Panel title="Needs your attention">
             {m.attention.items.length > 0 ? (
               <AttentionList items={m.attention.items} />
@@ -175,10 +187,12 @@ export default async function HomePage({ searchParams }) {
               </p>
             ) : null}
           </Panel>
+          {/* Section: Check-up card */}
           {can('/reconciliation') ? <CheckupCard checkup={m.checkup} /> : null}
         </div>
       </div>
 
+      {/* Section: Main buttons | See what needs attention, Ask the assistant, See your payments */}
       <div className="flex flex-wrap gap-2.5">
         {can('/reconciliation') ? (
         <Link href="/reconciliation" className={`${btnBase} bg-nets-red text-white hover:bg-nets-red-hover`}>

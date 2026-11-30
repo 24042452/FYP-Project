@@ -14,6 +14,7 @@ export function FixGuide({ guide }) {
   const id = useId()
   return (
     <div className="mt-3 rounded-[10px] border border-nets-blue-soft" data-testid="fix-guide">
+      {/* Section: How to fix this button */}
       <button
         type="button"
         aria-expanded={open}
@@ -27,6 +28,7 @@ export function FixGuide({ guide }) {
         How to fix this
         <span aria-hidden="true" className={'text-[12px] transition-transform duration-200 motion-reduce:transition-none ' + (open ? 'rotate-180' : '')}>▼</span>
       </button>
+      {/* Section: How to fix this steps panel */}
       <div
         id={id}
         className={'grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none ' + (open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]')}
@@ -34,9 +36,11 @@ export function FixGuide({ guide }) {
       >
         <div className="min-h-0 overflow-hidden">
           <div className="px-3.5 pt-3 pb-3">
+            {/* Section: Why this happens */}
             <p className="m-0 rounded-lg bg-warn-bg px-3 py-2.5 text-[14px] text-warn">
               <span className="font-semibold">Why this happens:</span> {guide.why}
             </p>
+            {/* Section: Numbered fix steps */}
             <ol className="m-0 mt-1 list-none p-0">
               {guide.steps.map((s, i) => (
                 <li key={s.title} className="relative border-t border-line py-2.5 pl-10 text-[15px] leading-snug first:border-t-0">
@@ -53,6 +57,7 @@ export function FixGuide({ guide }) {
                   ) : null}
                   {s.details ? (
                     <>
+                      {/* Section: Details for NETS (MID, date, amounts) */}
                       <dl className="m-0 mt-2 grid grid-cols-1 gap-x-3 gap-y-0.5 rounded-lg border border-line bg-page px-3 py-2.5 text-[13px] sm:grid-cols-[auto_minmax(0,1fr)] [&>div:first-child>dt]:mt-0">
                         {s.details.map((d) => (
                           <div key={d.label} className="contents">
@@ -74,6 +79,7 @@ export function FixGuide({ guide }) {
   )
 }
 
+// Section: Copy details | puts the details for NETS on the clipboard
 /** @param {{text: string}} props */
 function CopyButton({ text }) {
   const [state, setState] = useState(/** @type {'idle' | 'copied' | 'failed'} */ ('idle'))

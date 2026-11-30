@@ -14,6 +14,7 @@ const Say = ({ say }) => (say ? <p className="m-0 mb-1 text-[15px] text-ink-2">{
  * @param {{model: any, suggestions: any[], weekNav?: import('./WeekHeat').WeekNav | null}} props `model` from loadInsights (patterns)
  */
 export function PatternsTab({ model: m, suggestions, weekNav = null }) {
+  // Section: Month estimate bar | adds the dashed Est. bar to Sales by month
   const current = m.trend.bars.find((b) => b.partial)
   const monthNow = current ? current.value.split(' so far')[0] : 'this month'
   const trendBars = m.estimate
@@ -28,6 +29,7 @@ export function PatternsTab({ model: m, suggestions, weekNav = null }) {
     : m.trend.bars
   return (
     <div className="flex flex-col gap-5 sm:gap-6">
+      {/* Section: What we noticed */}
       <section aria-label="What we noticed" className={`grid gap-3 ${FINDING_COLS[m.findings.length] ?? 'md:grid-cols-3'}`} data-testid="insight-findings">
         {m.findings.map((f, i) => (
           <div
@@ -44,9 +46,11 @@ export function PatternsTab({ model: m, suggestions, weekNav = null }) {
         ))}
       </section>
 
+      {/* Section: Sales by hour (week heat map) */}
       <WeekHeat key={`${weekNav?.current ?? ""}|${weekNav?.compare ? 1 : 0}`} heat={m.weekHeat} nav={weekNav} />
 
       <div className="grid gap-5 lg:grid-cols-2">
+        {/* Section: Sales by month */}
         <Panel title="Sales by month" tech="Revenue trend, last 6 months">
           <Say say={m.trend.say} />
           <InsightBars bars={trendBars} ariaLabel="Sales by month" testId="chart-months" />
@@ -55,16 +59,19 @@ export function PatternsTab({ model: m, suggestions, weekNav = null }) {
             {m.estimate ? ` Dashed bar: estimate for ${monthNow} (not a promise).` : ''}
           </p>
         </Panel>
+        {/* Section: Average spend */}
         <Panel title="Average spend" tech="Per sale, by weekday">
           <Say say={m.avgSpend.say} />
           <InsightBars bars={m.avgSpend.bars} ariaLabel="Average spend per sale by weekday" testId="chart-avg-spend" />
           <p className="m-0 mt-2 text-[13px] text-ink-3">How to read this: what one customer spends on average, on each day of the week.</p>
         </Panel>
+        {/* Section: Best days */}
         <Panel title="Best days" tech="Average sales per weekday">
           <Say say={m.days.say} />
           <InsightBars bars={m.days.bars} ariaLabel="Average sales per weekday" testId="chart-days" />
           <p className="m-0 mt-2 text-[13px] text-ink-3">How to read this: what you sell on an average Monday, Tuesday and so on. Darker bars: your best days.</p>
         </Panel>
+        {/* Section: Busiest hours */}
         <Panel title="Busiest hours" tech="Sales by hour">
           <Say say={m.hours.say} />
           <InsightBars bars={m.hours.bars} ariaLabel="Share of sales by hour" testId="chart-hours" />
@@ -72,6 +79,7 @@ export function PatternsTab({ model: m, suggestions, weekNav = null }) {
         </Panel>
       </div>
 
+      {/* Section: Suggestions */}
       <Suggestions items={suggestions.filter((s) => s.tab === 'patterns')} title="Suggestions for your sales patterns" />
     </div>
   )

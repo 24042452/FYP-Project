@@ -4,6 +4,7 @@
 import { useRef, useState } from 'react'
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+// Section: Square colours | white for no sales, four blues, grey stripes for Not yet
 /** No sales (white, outlined), then four blues from light to dark (see the legend in WeekHeat). */
 export const LEVELS = ['#FFFFFF', '#DCE6F7', '#A8C3F0', '#4F7FD6', '#0B4DB8']
 /** Squares that have not happened yet: light grey with thin diagonal lines. */
@@ -24,6 +25,7 @@ export function HeatGrid({ hours, cells, caption }) {
   const byCell = new Map(cells.map((c) => [`${c.dow}|${c.hour}`, c]))
   const tipAt = (row, col) => byCell.get(`${row}|${hours[col]}`)?.tip ?? null
 
+  // Section: Keyboard moves | arrow keys, Home and End move between squares
   /** @param {number} row @param {number} col */
   function move(row, col) {
     const r = Math.max(0, Math.min(DAYS.length - 1, row))
@@ -50,6 +52,7 @@ export function HeatGrid({ hours, cells, caption }) {
       <div className="overflow-x-auto pb-1">
         <table className="w-full border-separate border-spacing-[3px] text-[12px] text-ink-2">
           <caption className="sr-only">{caption}. Use the arrow keys to move between hours and days.</caption>
+          {/* Section: Hours along the top */}
           <thead>
             <tr>
               <th scope="col" className="w-9" />
@@ -60,6 +63,7 @@ export function HeatGrid({ hours, cells, caption }) {
               ))}
             </tr>
           </thead>
+          {/* Section: Weekday rows and squares */}
           <tbody>
             {DAYS.map((d, dow) => (
               <tr key={d}>
@@ -96,6 +100,7 @@ export function HeatGrid({ hours, cells, caption }) {
           </tbody>
         </table>
       </div>
+      {/* Section: Figure under the grid */}
       <p className="m-0 mt-2 min-h-5 text-[13px] font-medium text-ink" aria-live="polite">
         {picked ?? 'Tap or point at a square to see its figure.'}
       </p>

@@ -29,6 +29,7 @@ export function AnimatedMoney({ text, countOnArrival = false }) {
   const current = useRef(target)
   const arrived = useRef(false)
 
+  // Section: Count-up animation | about 0.6 seconds; off for anyone who asked for less motion
   useEffect(() => {
     if (!isMoney) return
     if (!arrived.current) {
@@ -56,6 +57,7 @@ export function AnimatedMoney({ text, countOnArrival = false }) {
     return () => cancelAnimationFrame(raf)
   }, [target, isMoney, reduced, countOnArrival])
 
+  // Section: The amount shown
   if (!isMoney) return text
   // While counting, show the in-between value; once settled it equals the server text exactly.
   return shown === target ? text : formatSGD(shown)

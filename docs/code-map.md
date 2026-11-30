@@ -36,6 +36,18 @@ To find all the files for a feature, search the whole project in your editor (VS
 | `Feature: Shared` | Helpers used by many features (money, dates, fees, panels) | |
 | `Feature: UI kit` | Buttons, dialogs, tabs and other building blocks (shadcn/ui) | |
 
+## Inside a file: `Section:` comments
+
+Longer files (50 lines or more) also mark where each part of a feature is built:
+
+```js
+// Section: Money has not arrived | sales days with no payout
+{/* Section: This week in numbers */}
+```
+
+Section names use the words you see on screen, so to find the code behind something on a page, search
+`Section: ` plus its heading, for example `Section: Needs your attention` or `Section: Sales by hour`.
+
 Files whose name starts with `lib/data/` are the only ones that talk to the database. Every query there is
 filtered by the logged-in merchant.
 

@@ -17,6 +17,7 @@ export default async function OffersPage({ searchParams }) {
   const merchant = await requirePage('/offers')
   const sp = await searchParams
   const vouchersTab = sp?.view === 'vouchers'
+  // Section: Tabs | Deals for your business and Voucher partners
   const tabs = (
     <PageTabs
       label="Kinds of offer"
@@ -26,6 +27,7 @@ export default async function OffersPage({ searchParams }) {
       ]}
     />
   )
+  // Section: Voucher partners tab | split-payment preview
   // The "Voucher partners" tab (Samuel's split-payment preview): nothing from the database.
   if (vouchersTab) {
     return (
@@ -43,6 +45,7 @@ export default async function OffersPage({ searchParams }) {
   const outletId = selected?.id ?? merchant.outletId ?? null
   const today = sgtDate(new Date().toISOString())
 
+  // Section: Load offers taken up | and the outlets
   const [takeups, outlets] = await Promise.all([
     listOfferTakeups(merchant.id, { outletId: merchant.outletId ?? null }),
     listOutlets(merchant.id),
@@ -52,6 +55,7 @@ export default async function OffersPage({ searchParams }) {
 
   return (
     <div className="flex flex-col gap-6">
+      {/* Section: Offers heading and answer */}
       <div>
         <h1 className="text-[28px] leading-tight font-bold">Offers</h1>
         <p className="mt-1 text-[14px] text-ink-3">
@@ -78,6 +82,7 @@ export default async function OffersPage({ searchParams }) {
 
       {tabs}
 
+      {/* Section: Offers board | your offers and deals to take up */}
       <OffersBoard yours={m.yours} cards={m.cards} chips={m.chips} picker={m.picker} />
     </div>
   )

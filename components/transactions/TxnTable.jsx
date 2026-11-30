@@ -33,6 +33,7 @@ export function TxnTable({ initialRows, initialCursor, filters, baseQuery, selec
 
   const hrefFor = (/** @type {string} */ id) => `/transactions?${baseQuery ? `${baseQuery}&` : ''}id=${encodeURIComponent(id)}`
 
+  // Section: Show more | loads the next page from /api/v1/transactions
   function more() {
     if (!cursor) return
     setError(false)
@@ -60,6 +61,7 @@ export function TxnTable({ initialRows, initialCursor, filters, baseQuery, selec
     })
   }
 
+  // Section: No payments match these filters
   if (rows.length === 0) {
     return (
       <p className="px-4 py-10 text-center text-[15px] text-ink-2">
@@ -70,6 +72,7 @@ export function TxnTable({ initialRows, initialCursor, filters, baseQuery, selec
 
   return (
     <>
+      {/* Section: Payment list table (Time, Amount, How paid, Outlet, Status) */}
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-[15px]">
           <thead className="max-sm:hidden">
@@ -119,6 +122,7 @@ export function TxnTable({ initialRows, initialCursor, filters, baseQuery, selec
           </tbody>
         </table>
       </div>
+      {/* Section: Showing N payments and Show more */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3 text-[14px] text-ink-2 sm:px-5">
         <span>
           Showing {rows.length} {rows.length === 1 ? 'payment' : 'payments'}

@@ -58,6 +58,7 @@ export function DisputeCase({ d, canRespond, onKeep }) {
     [],
   )
 
+  // Section: Status icon tile | red when open, blue while waiting, grey when closed
   const tile =
     d.status === 'open'
       ? { cls: 'bg-nets-red-soft text-bad', Icon: TriangleAlert }
@@ -75,6 +76,7 @@ export function DisputeCase({ d, canRespond, onKeep }) {
       <span aria-hidden="true" className={`hidden size-10 place-items-center rounded-[10px] sm:row-span-2 sm:grid ${tile.cls}`}>
         <tile.Icon className="size-5" />
       </span>
+      {/* Section: Dispute title, amount and status pill */}
       <div className="min-w-0">
         <h3 id={`case-${d.id}`} className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[18px] leading-snug font-[650]">
           <span>{d.title}</span>
@@ -87,17 +89,21 @@ export function DisputeCase({ d, canRespond, onKeep }) {
         <p className="mt-1 text-[14px] text-ink-2">{d.meta}</p>
       </div>
       <div className="min-w-0 sm:col-start-2">
+        {/* Section: Where this dispute is | the 3-step track */}
         <Track steps={d.steps} />
 
+        {/* Section: Files sent */}
         {d.files.length > 0 && d.status === 'waiting' ? (
           <FileLinks files={d.files} label={d.filesSent ?? ''} className="mt-3" />
         ) : null}
 
+        {/* Section: Status line | says what the answer did */}
         <p role="status" className={message ? 'mt-3 flex items-start gap-2 text-[15px] font-medium text-ok' : 'sr-only'}>
           {message ? <CheckCircle2 className="mt-0.5 size-4 flex-none" aria-hidden="true" /> : null}
           {message}
         </p>
 
+        {/* Section: What this means (hint) */}
         {d.hint ? (
           <p className="mt-3.5 flex gap-2.5 rounded-lg bg-nets-blue-soft px-3.5 py-3 text-[15px] text-info">
             <Info className="mt-0.5 size-4 flex-none" aria-hidden="true" />
@@ -105,6 +111,7 @@ export function DisputeCase({ d, canRespond, onKeep }) {
           </p>
         ) : null}
 
+        {/* Section: Decline, Accept and refund, See the payment buttons */}
         {open && mode === 'idle' ? (
           <div className="mt-4 flex flex-wrap gap-2.5">
             {answerable ? (
@@ -131,10 +138,12 @@ export function DisputeCase({ d, canRespond, onKeep }) {
           </div>
         ) : null}
 
+        {/* Section: Accept confirmation */}
         {canRespond && mode === 'confirm' ? (
           <AcceptConfirm disputeId={d.id} amount={d.amount} onCancel={cancel} onDone={done} />
         ) : null}
 
+        {/* Section: Decline form | grows open inside the case */}
         {formShown ? (
           <div
             data-open={mode === 'form'}

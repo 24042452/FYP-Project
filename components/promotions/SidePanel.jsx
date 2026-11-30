@@ -28,6 +28,7 @@ export function SidePanel({ open, onOpenChange, id, tag, title, description, chi
           }}
           className="gap-0 overflow-y-auto data-[side=right]:w-full data-[side=right]:sm:max-w-md data-[side=right]:data-open:slide-in-from-right-full data-[side=right]:data-closed:slide-out-to-right-full data-open:duration-300 data-closed:duration-300 motion-reduce:data-open:animate-none motion-reduce:data-closed:animate-none"
         >
+          {/* Section: Panel heading | tag, title and dates */}
           <SheetHeader className="gap-1 border-b border-line p-5 pr-16">
             <ChannelTag>{tag}</ChannelTag>
             <SheetTitle ref={headingRef} tabIndex={-1} className="text-[18px] leading-snug font-[650] text-ink outline-none">
@@ -37,6 +38,7 @@ export function SidePanel({ open, onOpenChange, id, tag, title, description, chi
               {description}
             </SheetDescription>
           </SheetHeader>
+          {/* Section: Close button (×) */}
           <SheetClose
             aria-label="Close"
             className="absolute top-3 right-3 inline-flex size-11 cursor-pointer items-center justify-center rounded-lg text-ink-2 hover:bg-nets-blue-soft hover:text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-nets-blue"

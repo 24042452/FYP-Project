@@ -28,16 +28,19 @@ export function SidebarContent({ outlets, selectedId, access, idSuffix, onNaviga
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-3.5 p-3">
+      {/* Section: Merchant Portal brand */}
       <Link href="/" onClick={onNavigate} className="flex items-center gap-2.5 rounded-lg px-2 py-1 text-ink no-underline">
         <span className="grid size-8 place-items-center rounded-lg bg-nets-red text-[15px] font-extrabold text-white">M</span>
         <span className="text-base font-bold">Merchant Portal</span>
       </Link>
 
+      {/* Section: Franchisee and Showing menus */}
       {access.group ? (
         <FranchiseePicker group={access.group} currentId={access.id} idSuffix={idSuffix} onNavigate={onNavigate} />
       ) : null}
       {pathname === '/group' ? null : <OutletPicker outlets={outlets} selectedId={selectedId} idSuffix={idSuffix} />}
 
+      {/* Section: Menu groups | My business, My money, Grow, Settings; unbuilt pages tagged Soon */}
       <div className="-mx-1 flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto px-1 pb-4">
         {nav.map((g) => (
           <nav key={g.group} aria-label={g.group} className="flex flex-col gap-px">
@@ -78,6 +81,7 @@ export function SidebarContent({ outlets, selectedId, access, idSuffix, onNaviga
         ))}
       </div>
 
+      {/* Section: Ask NETS Assistant button */}
       {showAsk ? (
       <Link
         href={ASK_HREF}
@@ -93,6 +97,7 @@ export function SidebarContent({ outlets, selectedId, access, idSuffix, onNaviga
   )
 }
 
+// Section: Desktop sidebar
 /** Desktop sidebar (hidden below 768px; phones use the menu Sheet). */
 /** @param {{outlets: {id: string, name: string}[], selectedId: string | null, access: MenuAccess}} props */
 export function Sidebar({ outlets, selectedId, access }) {

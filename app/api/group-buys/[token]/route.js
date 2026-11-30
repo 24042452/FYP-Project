@@ -16,6 +16,7 @@ export const runtime = 'nodejs'
 // One group deal by its invite token. Public (no portal login): guests join, add items, pay (simulated) and
 // leave with their own access token. Lock, shared checkout and host payment need the merchant's session.
 
+// Section: GET | show one group deal by its invite link
 export async function GET(_request, { params }) {
   const { token } = await params
   const group = await getGroupBuyByToken(token)
@@ -23,6 +24,7 @@ export async function GET(_request, { params }) {
   return groupBuyJson({ group })
 }
 
+// Section: POST | a group action: join, add item, pay, cancel, lock, checkout or host pay
 export async function POST(request, { params }) {
   const { token } = await params
   let body
@@ -35,6 +37,7 @@ export async function POST(request, { params }) {
     return groupBuyJson({ error: 'Choose a valid group action.' }, 400)
   }
 
+  // Section: Guest actions | join, add an item, pay (simulated) or leave; no portal login needed
   if (body.action === 'join') {
     const result = await joinGroupBuy(token, body.name, body.item)
     return result.ok ? groupBuyJson(result, 201) : groupBuyJson({ error: result.error }, 400)
@@ -52,6 +55,7 @@ export async function POST(request, { params }) {
     return result.ok ? groupBuyJson(result) : groupBuyJson({ error: result.error }, 400)
   }
 
+  // Section: Merchant actions | lock, shared checkout and host payment need the merchant's login
   if (!['lock', 'checkout', 'host-pay'].includes(body.action)) {
     return groupBuyJson({ error: 'Choose a valid group action.' }, 400)
   }

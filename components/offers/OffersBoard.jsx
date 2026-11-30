@@ -11,6 +11,7 @@ import { OfferPanel } from './OfferPanel'
 
 /** @typedef {ReturnType<typeof import('@/lib/offers/view').buildOffersPage>} PageView */
 
+// Section: Your offers card | one offer with its Active until pill
 const PILL_ICONS = { clock: Clock, tick: Check }
 
 /** One offer in "Your offers": kind, name, outlets, when it was taken up and an "Active until" pill. */
@@ -55,6 +56,7 @@ export function OffersBoard({ yours, cards, chips, picker }) {
 
   const card = cards.find((c) => c.key === panelKey) ?? null
 
+  // Section: After taking up | close the panel and show the status line
   const onTaken = useCallback((/** @type {string} */ msg) => {
     setOpen(false)
     setMessage(msg)
@@ -63,6 +65,7 @@ export function OffersBoard({ yours, cards, chips, picker }) {
 
   return (
     <>
+      {/* Section: Your offers */}
       <section aria-labelledby="yours-h" className="flex min-w-0 flex-col gap-3">
         <h2 id="yours-h" className="text-[17px] font-semibold">
           Your offers
@@ -88,6 +91,7 @@ export function OffersBoard({ yours, cards, chips, picker }) {
         )}
       </section>
 
+      {/* Section: Offers for you */}
       <OfferCards
         cards={cards}
         chips={chips}
@@ -98,6 +102,7 @@ export function OffersBoard({ yours, cards, chips, picker }) {
         }}
       />
 
+      {/* Section: Take up panel */}
       <OfferPanel card={card} open={open} openCount={openCount} picker={picker} onOpenChange={setOpen} onTaken={onTaken} />
     </>
   )

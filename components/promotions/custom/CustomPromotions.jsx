@@ -70,6 +70,7 @@ export function CreatePromotionForm({ outlets, lockedOutletId }) {
   const [discountType, setDiscountType] = useState('percent')
   const [selectedDays, setSelectedDays] = useState([0, 1, 2, 3, 4])
 
+  // Section: Clear the form after saving
   useEffect(() => {
     if (state?.ok) {
       setTitle('')
@@ -82,9 +83,11 @@ export function CreatePromotionForm({ outlets, lockedOutletId }) {
 
   return (
     <form action={formAction} className="flex flex-col gap-3" data-testid="create-promotion-form">
+      {/* Section: Promotion name */}
       <Field label="Promotion name">
         <input name="title" className={inputClass} maxLength={60} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="For example, Afternoon treat" required />
       </Field>
+      {/* Section: Offer and discount amount */}
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Offer">
           <select name="discountType" className={inputClass} value={discountType} onChange={(e) => setDiscountType(e.target.value)}>
@@ -107,6 +110,7 @@ export function CreatePromotionForm({ outlets, lockedOutletId }) {
           </span>
         </Field>
       </div>
+      {/* Section: Minimum spend and Share code */}
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Minimum spend" hint="Set $0.00 for no minimum.">
           <span className="relative">
@@ -125,6 +129,7 @@ export function CreatePromotionForm({ outlets, lockedOutletId }) {
           />
         </Field>
       </div>
+      {/* Section: Days it applies */}
       <fieldset className="rounded-lg border border-line p-3">
         <legend className="px-1 text-[14px] font-semibold text-ink-2">Days it applies</legend>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -136,6 +141,7 @@ export function CreatePromotionForm({ outlets, lockedOutletId }) {
           ))}
         </div>
       </fieldset>
+      {/* Section: Starts and Ends times */}
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Starts">
           <input name="startTime" className={inputClass} type="time" defaultValue="14:00" required />
@@ -144,6 +150,7 @@ export function CreatePromotionForm({ outlets, lockedOutletId }) {
           <input name="endTime" className={inputClass} type="time" defaultValue="17:00" required />
         </Field>
       </div>
+      {/* Section: Where it applies | outlet choice */}
       {outlets.length > 1 && !lockedOutletId ? (
         <Field label="Where it applies">
           <select name="outletId" className={inputClass} defaultValue="all">
@@ -156,6 +163,7 @@ export function CreatePromotionForm({ outlets, lockedOutletId }) {
           </select>
         </Field>
       ) : null}
+      {/* Section: Start promotion and Save as draft */}
       <Answer state={state} />
       <p className="text-[12px] leading-relaxed text-ink-3">The merchant funds the discount. Bank or issuer co-funding is not set up in this demo.</p>
       <button type="submit" name="status" value="active" className={primaryButton} disabled={pending}>
@@ -191,6 +199,7 @@ function SmallMetric({ label, value }) {
 
 /** @param {{rows: Row[]}} props */
 export function CustomStats({ rows }) {
+  // Section: Your own promotion results | Active promotions, Redemptions, Estimated extra sales
   return (
     <section
       aria-label="Your own promotion results"
@@ -230,6 +239,7 @@ export function CustomList({ rows, outlets, canAct }) {
     return applyPromotion(selected, basketCents, { dayOfWeek: testDay, time: testTime })
   }, [basketCents, selected, testDay, testTime])
 
+  // Section: Copy code
   async function copyCode(value) {
     setCopyMessage('')
     try {
@@ -242,6 +252,7 @@ export function CustomList({ rows, outlets, canAct }) {
 
   return (
     <div className="flex min-w-0 flex-col gap-5">
+      {/* Section: Your promotions */}
       <Panel title="Your promotions" tech="Share the code in-store or on WhatsApp" action={action}>
         <div className="flex flex-col gap-3">
           {toggleState && !toggleState.ok ? <Answer state={toggleState} /> : null}
@@ -273,6 +284,7 @@ export function CustomList({ rows, outlets, canAct }) {
                     {item.outletId ? (outlets.find((o) => o.id === item.outletId)?.name ?? 'One outlet') : 'All outlets'}
                   </p>
                 </div>
+                {/* Section: Try this offer and Pause / Activate buttons */}
                 <div className="flex flex-wrap gap-2">
                   <button type="button" className={secondaryButton} onClick={() => setSelectedId(item.id)}>
                     Try this offer
@@ -288,12 +300,14 @@ export function CustomList({ rows, outlets, canAct }) {
                   ) : null}
                 </div>
               </div>
+              {/* Section: Promotion numbers | Redemptions, Sales with offer, Avg spend, Typical spend */}
               <div className="mt-4 grid grid-cols-2 gap-3 border-t border-line pt-3 sm:grid-cols-4">
                 <SmallMetric label="Redemptions" value={String(item.redemptions)} />
                 <SmallMetric label="Sales with offer" value={formatSGD(item.salesCents)} />
                 <SmallMetric label="Avg spend with offer" value={formatSGD(item.averageSpendCents)} />
                 <SmallMetric label="Typical spend" value={formatSGD(item.typicalSpendCents)} />
               </div>
+              {/* Section: Copy code and Share on WhatsApp */}
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <span className="rounded-md bg-page px-2.5 py-1 font-mono text-[14px] font-semibold tracking-wide">{item.code}</span>
                 <button type="button" className={secondaryButton} onClick={() => copyCode(item.code)}>
@@ -309,6 +323,7 @@ export function CustomList({ rows, outlets, canAct }) {
         </div>
       </Panel>
 
+      {/* Section: Try a checkout */}
       {selected ? (
         <Panel title="Try a checkout" tech="Simulated rule check">
           <p className="mb-4 text-[14px] text-ink-2">
@@ -336,6 +351,7 @@ export function CustomList({ rows, outlets, canAct }) {
                 <input name="time" aria-label="Checkout time" type="time" className={inputClass} value={testTime} onChange={(e) => setTestTime(e.target.value)} />
               </Field>
             </div>
+            {/* Section: Checkout result | eligible or the reason it does not apply */}
             {preview ? (
               <div className="mt-4 rounded-lg bg-page p-3" aria-live="polite" data-testid="promotion-preview">
                 {preview.eligible ? (
@@ -354,6 +370,7 @@ export function CustomList({ rows, outlets, canAct }) {
             <div className="mt-3">
               <Answer state={simState} />
             </div>
+            {/* Section: Simulate redemption */}
             <button type="submit" className={`${primaryButton} mt-4`} disabled={!canAct || !selected.canChange || !preview?.eligible || simPending}>
               <Megaphone size={16} aria-hidden="true" /> {simPending ? 'Recording…' : 'Simulate redemption'}
             </button>
@@ -364,6 +381,7 @@ export function CustomList({ rows, outlets, canAct }) {
   )
 }
 
+// Section: Understand the results | what each number means
 export function UnderstandResults() {
   return (
     <Panel title="Understand the results" tech="Use as a guide">

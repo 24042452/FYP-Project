@@ -14,6 +14,7 @@ const OTHER = '#A8C3F0'
  */
 export function WeekBars({ series, bestIndex, ariaLabel }) {
   const reduced = useReducedMotion()
+  // Section: Chart data | day labels for a week, day numbers for a month
   const few = series.length <= 7
   const data = series.map((s) => ({
     ...s,
@@ -37,6 +38,7 @@ export function WeekBars({ series, bestIndex, ariaLabel }) {
               formatter={(/** @type {number} */ v) => [formatSGD(Math.round(v * 100)), 'Sales']}
               labelFormatter={(_l, p) => p?.[0]?.payload?.day ?? ''}
             />
+            {/* Section: Sales bars | best day in dark blue, dollar labels on a week */}
             <Bar dataKey="dollars" radius={[4, 4, 0, 0]} maxBarSize={44} isAnimationActive={!reduced} animationDuration={500} animationEasing="ease-out">
               {data.map((d, i) => (
                 <Cell key={d.day} fill={i === bestIndex ? BEST : OTHER} />

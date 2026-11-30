@@ -34,6 +34,7 @@ export default async function InsightsPage({ searchParams }) {
   const { selected } = await getSelectedOutlet(merchant)
   const outletId = selected?.id ?? null
 
+  // Section: Load the Insights data | for the chosen tab, period, range, outlet and week
   // Outlets needs several outlets and none picked; otherwise the loader gives Overview (`data.tab`).
   const nowIso = new Date().toISOString()
   const compare = first(sp?.compare) === '1'
@@ -41,6 +42,7 @@ export default async function InsightsPage({ searchParams }) {
   const tab = data.tab
   // Downloads follow the screen, including the week shown in "Sales by hour".
   const weekQuery = data.week ? `&week=${data.week}${data.compare ? '&compare=1' : ''}` : ''
+  // Section: Sales by hour week picker | This week, Last week, older weeks and Compare with the week before
   // "Sales by hour" week picker: links keep the range; "This week" is the default (left out of the address).
   const options = weekOptions(sgtDate(nowIso))
   const weekHref = (/** @type {string | null} */ week, /** @type {boolean} */ cmp) =>
@@ -59,6 +61,7 @@ export default async function InsightsPage({ searchParams }) {
 
   return (
     <div className="flex flex-col gap-5 sm:gap-6">
+      {/* Section: Insights heading and date range */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-[28px] leading-tight font-bold">Insights</h1>
@@ -67,6 +70,7 @@ export default async function InsightsPage({ searchParams }) {
         {tab !== 'overview' ? <RangeNav tab={tab} period={period} range={range} week={data.week && data.week !== options[0].monday ? data.week : null} compare={Boolean(data.compare)} /> : null}
       </div>
 
+      {/* Section: Insights tabs and downloads | Overview, Sales patterns, Payments, Outlets; Download and Full report */}
       <InsightTabs
         current={tab}
         showOutlets={data.showOutlets}
@@ -81,11 +85,13 @@ export default async function InsightsPage({ searchParams }) {
       />
 
       <SwitchFx fxKey={`${tab}|${period}|${range}|${outletId ?? 'all'}`} variant="panels" className="flex flex-col gap-5 sm:gap-6">
+        {/* Section: Not enough sales yet */}
         {!tabHasData(tab, data) ? (
           <Panel title="Not enough sales yet">
             <EmptyState>Once you have a few weeks of sales, we&apos;ll show your best days, busiest hours and more here.</EmptyState>
           </Panel>
         ) : null}
+        {/* Section: The chosen tab | Overview, Sales patterns, Outlets or Payments */}
         {tab === 'overview' ? <OverviewTab model={data.overview} suggestions={data.suggestions} period={period} range={range} /> : null}
         {tab === 'patterns' && tabHasData(tab, data) ? <PatternsTab model={data.patterns} suggestions={data.suggestions} weekNav={weekNav} /> : null}
         {tab === 'outlets' && tabHasData(tab, data) ? <OutletsTab model={data.outlets} suggestions={data.suggestions} /> : null}
