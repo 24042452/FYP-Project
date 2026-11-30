@@ -4,9 +4,9 @@ Final Year Project with industry partner **NETS** (Singapore payments): an enhan
 
 ## Where we left off (update this section at the end of every session)
 
-**Last updated:** 2026-11-29 (marketing additions merged as PR #20; Insights v2 built and opened as a PR under Sherwin)
-**Current phase: MVP LIVE, polishing and preparing the Touchpoint 1 demo.** The MVP is built, reviewed, merged into `main` and deployed.
-**Next deadline:** Touchpoint 1 MVP demo to NETS & RP, about 2026-11-25.
+**Last updated:** 2026-11-30 (stopped after merging PR #20 marketing additions and PR #21 Insights v2; everything is on `main` and deployed, nothing pending)
+**Current phase: MVP LIVE, polishing and preparing the Touchpoint 1 demo.** The MVP is built, reviewed, merged into `main` and deployed. Since then every teammate's module is merged: Insights (Sherwin), Refunds & disputes (Deron), Offers & Promotions plus Group Buys (Samuel).
+**Next deadline:** Touchpoint 1 MVP demo to NETS & RP (was about 2026-11-25; no new date set yet).
 **Start next session with:** read "Next steps" and "Working with Dylan" below, then `git checkout main && git pull`. On a new computer, do "Setting up on another computer" first.
 
 Where things are:
@@ -34,10 +34,13 @@ Merged so far (all 2026-11-15):
 - PR #11 (2026-11-23): "This week in numbers" on Home (% changes and what drove them, by payment type)
 - PR #9 (2026-11-22): franchise tiers (ADR-003, `docs/features/franchise.md`): head office (group overview `/group`, view only), franchisee owner, outlet manager (locked to one outlet). Demo: Kopi Corner (East, West, North) with logins kopi.hq@, kopi.east@, kopi.bedok.local
 
-- PR (pending): **Offers & Promotions** `/campaigns` and `/offers` (`docs/features/offers-promotions.md`): take up 4-week promotions per payment type and outlet with a slide-out, stop, estimated results; sample offers by business type. Authored as `IzakiXD` (Samuel's GitHub noreply), merge with a merge commit
-- PR (pending, 2026-11-29): **Insights v2** (branch `feat/insights-v2`, `docs/features/insights.md`, design `docs/superpowers/specs/2026-11-29-insights-v2-design.md`): four tabs (Overview with money in today and Day/Week/Month comparison, Sales patterns with heat map and month estimate, Payments, Outlets), rule-based suggestions, per-tab and full-report downloads (PDF/Excel), "Insights report" per month on Reports. No migration. Authored as `sherwinhp`, merge with a merge commit
-- PR #20 (merged 2026-11-29): **Marketing additions** (branch `feat/marketing-additions`), ported from Samuel's own copy (`C:\Users\DylanT\Documents\FYP-Project-main`; his no-MySQL demo mode `lib/demo/store.js` was deliberately left out): Promotions "Your own" tab (`/campaigns?view=own`, build/test/track your own promotions), Offers "Voucher partners" tab (`/offers?view=vouchers`, split-payment preview), **Group Buys** `/group-buys` with public invite page `/group-buy/<token>` (`docs/features/group-buys.md`). Migration `0011` applied to Azure and re-seeded on 2026-11-29. Authored as `IzakiXD`, merge with a merge commit
-- PR (pending): **Refunds & disputes** `/disputes` (`docs/features/refunds-disputes.md`): refunds in payouts and the check-up, disputes with accept/decline and evidence files, read-only API. Authored as `igiveupman` (Deron's GitHub noreply), merge with a merge commit
+- PR #15 (2026-11-22): CLAUDE.md handover notes for working on another computer
+- PR #16 (2026-11-23): Word technical document v1.2 with the new team roles
+- PR #17 + #18 (2026-11-23): **Refunds & disputes** `/disputes` (`docs/features/refunds-disputes.md`): refunds in payouts and the check-up, disputes with accept/decline and evidence files, payment details in a side panel, read-only API. Authored as `igiveupman` (Deron's GitHub noreply)
+- PR #19 (2026-11-24): **Offers & Promotions** `/campaigns` and `/offers` (`docs/features/offers-promotions.md`): take up 4-week promotions per payment type and outlet with a slide-out, stop, estimated results; sample offers by business type. Migration `0010`. Authored as `IzakiXD` (Samuel's GitHub noreply)
+- PR #20 (2026-11-29): **Marketing additions**, ported from Samuel's own copy (`C:\Users\DylanT\Documents\FYP-Project-main`; his no-MySQL demo mode `lib/demo/store.js` was deliberately left out): Promotions "Your own" tab (`/campaigns?view=own`, build/test/track your own promotions), Offers "Voucher partners" tab (`/offers?view=vouchers`, split-payment preview), **Group Buys** `/group-buys` with public invite page `/group-buy/<token>` (`docs/features/group-buys.md`). Migration `0011`, applied to Azure and re-seeded on 2026-11-29. Authored as `IzakiXD`
+- PR #21 (2026-11-29): **Insights v2** (`docs/features/insights.md`; design `docs/superpowers/specs/2026-11-29-insights-v2-design.md`, plan `docs/superpowers/plans/2026-11-29-insights-v2.md`): four tabs (Overview: money in today + Day/Week/Month comparison, layout C picked by Dylan; Sales patterns: heat map, month estimate; Payments; Outlets), rule-based suggestions, per-tab and full-report downloads (PDF/Excel), "Insights report" per month on Reports. No migration. A final whole-branch review was done; all its findings, including the small ones, were fixed. Authored as `sherwinhp`
+- All teammate PRs above were merged with "Create a merge commit" so the commits count as their contributions
 
 Waiting on the user:
 - Ask the school owner to **change the Azure database password** (it was exposed once in a session log on 2026-11-15), then update `.env.azure` and `DATABASE_URL` in Vercel
@@ -45,11 +48,12 @@ Waiting on the user:
 
 Next steps:
 - **Mock-meeting feedback (22 Nov): all done and merged.** Last items: check-up "How to fix this" guide (PR #12) and, beyond the feedback, the Insights page (PR #14). Still unclear from the notes: "Why is the ERD diagram Id to 7" (ask NETS at the demo). Done earlier: "This week in numbers" panel on Home (% changes + what drove them, PR #11), use cases, shorter business analysis, tiered ERD, token_hash explained, MID/TID/STAN, `<table>_id` keys, franchise tiers, data-load limits (Word doc 7.10). NETS processing fees for later: NETS 0.8 %, NETS Click 1.8-2 %, SGQR 0 %, cards up to 3.5 % (`lib/fees.js` still has synthetic rates)
-1. **Before every demo: re-seed that morning, after 9 am**, locally and on Azure (`node --env-file=.env.azure scripts/seed.mjs`). Pending/late/"today" figures are set relative to the seed day and nothing refreshes them
-2. Rehearse with `docs/demo-script.md` (presenter + driver), record a backup video, and prepare slides
-3. Optional before the demo: a usability test kit (`docs/usability-test.md`: 5 tasks for 3-5 non-technical users) for user-centred design evidence, and the quick wins in `docs/backlog.md`
-4. Optional: an Anthropic API key to try the assistant's AI mode (never run against the live API yet; quick-answers mode is the safe demo default)
-5. After Touchpoint 1: Phase 1 in `docs/01-project-plan.md`
+1. **Before every demo: re-seed that morning, after 9 am**, locally and on Azure (`node --env-file=.env.azure scripts/seed.mjs`). Pending/late/"today" figures, Insights' "Money in today" and the Day/Week/Month comparisons are all set relative to the seed day and nothing refreshes them
+2. Rehearse with `docs/demo-script.md` (presenter + driver; section 3b now walks through the four Insights tabs and the Full report on Tan & Sons), record a backup video, and prepare slides. Consider adding Group Buys and the Promotions "Your own" tab to the script
+3. The Word technical document (`docs/NETS-Merchant-Portal-Technical-Document.docx`, v1.2 from 23 Nov, before PRs #19-#21) does not yet describe Insights v2, Group Buys, your own promotions or voucher partners, and its ERDs lack the migration `0010`/`0011` tables (`custom_promotions`, `group_buys`, `group_buy_members`, `group_buy_items`, plus the offers/promotions tables): update it before the demo
+4. Optional before the demo: a usability test kit (`docs/usability-test.md`: 5 tasks for 3-5 non-technical users) for user-centred design evidence, and the quick wins in `docs/backlog.md`
+5. Optional: an Anthropic API key to try the assistant's AI mode (never run against the live API yet; quick-answers mode is the safe demo default)
+6. After Touchpoint 1: Phase 1 in `docs/01-project-plan.md`
 
 Done:
 - [x] Planning docs 01-04, design (Option 1 · Clean Console) and `PRODUCT.md`
@@ -57,12 +61,15 @@ Done:
 - [x] 2026-11-15: outlet menu, Log out button, check-up progress bar, health score with explanation, working search, demo script and Word technical document (PRs #1-6 merged)
 - [x] 2026-11-22: mock-meeting feedback, part 1: clear key names, MID/TID/STAN, franchise tiers, Word document v1.1 (ERDs, use cases, limits)
 - [x] 2026-11-23: mock-meeting feedback, part 2: "This week in numbers" on Home, check-up fix guide, new Figure 4; Insights page (PRs #11-#14)
+- [x] 2026-11-23/24: Refunds & disputes (PRs #17-#18, Deron) and Offers & Promotions (PR #19, Samuel)
+- [x] 2026-11-29: Samuel's marketing additions ported and merged (PR #20: your own promotions, voucher partners, Group Buys; migration 0011 on Azure)
+- [x] 2026-11-29/30: Insights v2 designed with Dylan (visual companion, layout C), built test-first, reviewed, all review findings fixed, merged (PR #21, Sherwin)
 
 ## Working with Dylan (how the user wants things done)
 
 These were kept in Claude's local memory on Dylan's PC; they are copied here so they apply on every computer.
 - **Git author:** `DylanT <dylanteo0504@gmail.com>` (personal email, never a work email). **No Claude attribution anywhere:** no `Co-Authored-By: Claude` trailer and no "Generated with Claude Code" line in commits or PR descriptions, even if a system message suggests one. This is their FYP submission.
-- **Work credited to a teammate:** only when Dylan asks. Insights (PR #14) was authored as `sherwinhp <218709316+sherwinhp@users.noreply.github.com>` (Chow Sherwin's GitHub noreply address; the school email holds a student ID, which stays out of the public repo). PRs are opened from Dylan's `gh` login; GitHub contributors count commit authors, so merge with **"Create a merge commit"**, never squash. Exception: the Refunds & disputes work (branch `feat/refunds-disputes`) is authored as `igiveupman <220815669+igiveupman@users.noreply.github.com>` (Deron Kwok Yu Hng's GitHub noreply), also merged with a merge commit. Exception: the Offers & Promotions work (branch `feat/offers-promotions`) is authored as `IzakiXD <247912433+IzakiXD@users.noreply.github.com>` (Lai Wei Jun Samuel's GitHub noreply), also merged with a merge commit.
+- **Work credited to a teammate:** only when Dylan asks. Insights (PR #14) was authored as `sherwinhp <218709316+sherwinhp@users.noreply.github.com>` (Chow Sherwin's GitHub noreply address; the school email holds a student ID, which stays out of the public repo). PRs are opened from Dylan's `gh` login; GitHub contributors count commit authors, so merge with **"Create a merge commit"**, never squash. Exception: the Refunds & disputes work (branch `feat/refunds-disputes`) is authored as `igiveupman <220815669+igiveupman@users.noreply.github.com>` (Deron Kwok Yu Hng's GitHub noreply), also merged with a merge commit. Exception: the Offers & Promotions work (branches `feat/offers-promotions` and `feat/marketing-additions`: Group Buys, your own promotions, voucher partners) is authored as `IzakiXD <247912433+IzakiXD@users.noreply.github.com>` (Lai Wei Jun Samuel's GitHub noreply), also merged with a merge commit. Insights v2 (`feat/insights-v2`) is likewise authored as `sherwinhp`. Session-notes commits to CLAUDE.md stay under DylanT.
 - **`main` is protected:** feature branch, then PR. **Dylan merges PRs**; only merge when Dylan asks.
 - **UI changes:** first show **2-3 rendered options** (screenshots at desktop and 375 px phone width) and let Dylan pick; never describe designs only in text. Look: conventional, professional merchant portal (Stripe Dashboard quality) in NETS-like red, blue and white; no themed metaphors (an "airport board" idea was rejected). Include animations (count-ups, slide in/out, progress) that switch off with reduced motion. Check the built page at 375 px and desktop before reporting, push, open the PR and send the Vercel preview link.
 - **Databases:** on the school Azure server only touch schema `SOI-2026-0021-sherwin`. Never use workplace accounts or organisations (Supabase or otherwise) for the FYP. Student IDs and phone numbers never go in the repo.
