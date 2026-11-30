@@ -38,6 +38,8 @@ export default async function InsightsPage({ searchParams }) {
   const compare = first(sp?.compare) === '1'
   const data = await loadInsights({ merchant, outletId, tab: parseTab(first(sp?.tab)), period, range, nowIso, fallback: true, week: first(sp?.week) ?? null, compare })
   const tab = data.tab
+  // Downloads follow the screen, including the week shown in "Sales by hour".
+  const weekQuery = data.week ? `&week=${data.week}${data.compare ? '&compare=1' : ''}` : ''
   // "Sales by hour" week picker: links keep the range; "This week" is the default (left out of the address).
   const options = weekOptions(sgtDate(nowIso))
   const weekHref = (/** @type {string | null} */ week, /** @type {boolean} */ cmp) =>
@@ -71,8 +73,8 @@ export default async function InsightsPage({ searchParams }) {
         range={range}
         actions={
           <>
-            <DownloadMenu label="Download" query={`scope=tab&tab=${tab}&period=${period}&range=${range}`} />
-            <DownloadMenu label="Full report" primary query={`scope=full&period=${period}&range=${range}`} />
+            <DownloadMenu label="Download" query={`scope=tab&tab=${tab}&period=${period}&range=${range}${weekQuery}`} />
+            <DownloadMenu label="Full report" primary query={`scope=full&period=${period}&range=${range}${weekQuery}`} />
           </>
         }
       />

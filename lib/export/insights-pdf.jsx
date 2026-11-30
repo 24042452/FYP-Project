@@ -8,6 +8,8 @@ import { insightsSections } from './insights-content.js'
 const BLUE = '#0B4DB8'
 const GREY = '#CBD5E1'
 const LEVELS = ['#F1F4F8', '#DCE6F7', '#A8C3F0', '#4F7FD6', '#0B4DB8']
+/** Hours that have not happened yet. */
+const NOT_YET = '#D5DAE1'
 
 const s = StyleSheet.create({
   page: { padding: 40, paddingBottom: 56, fontFamily: 'Helvetica', fontSize: 10, color: '#0F1B2D' },
@@ -99,12 +101,12 @@ function Heat({ hours, rows }) {
           <Text style={{ width: 34, fontSize: 8 }}>{r.label}</Text>
           <Svg width={cell * hours.length} height={cell - 2}>
             {r.levels.map((l, i) => (
-              <Rect key={i} x={i * cell + 1} y={0} width={cell - 2} height={cell - 4} fill={LEVELS[l]} />
+              <Rect key={i} x={i * cell + 1} y={0} width={cell - 2} height={cell - 4} fill={l < 0 ? NOT_YET : LEVELS[l]} />
             ))}
           </Svg>
         </View>
       ))}
-      <Text style={[s.muted, { fontSize: 8 }]}>Lightest: no sales. Darkest: your busiest hours.</Text>
+      <Text style={[s.muted, { fontSize: 8 }]}>Palest: no sales. Darker blue: more sales in that hour. Grey: not yet.</Text>
     </View>
   )
 }

@@ -4,6 +4,7 @@ import { insightsFileName, insightsSections, periodText } from '../../lib/export
 import { buildInsightsWorkbook } from '../../lib/export/insights-xlsx.js'
 import { pdfSafe, renderInsightsPdf } from '../../lib/export/insights-pdf.jsx'
 import { buildOverviewModel } from '../../lib/insights/overview.js'
+import { buildWeekHeat } from '../../lib/insights/week-heat.js'
 
 const row = (day, channel, cents, txn = 1) => ({ day, channel, grossCents: cents, txnCount: txn, failedCount: 0, feeCents: Math.round(cents / 100) })
 const NOW = '2026-11-29T07:30:00Z'
@@ -83,7 +84,7 @@ describe('Overview "how" line', () => {
 })
 
 describe('full report', () => {
-  const pat = { findings: [], heat: { hours: [12], cells: [] }, trend: { say: '', bars: [] }, estimate: null, avgSpend: { say: '', bars: [] }, days: { say: '', bars: [] }, hours: { say: '', bars: [] } }
+  const pat = { findings: [], heat: { hours: [12], cells: [] }, weekHeat: { hours: [12], grids: [{ title: 'This week (so far), 30 Nov – 6 Dec', cells: [] }], legend: [{ level: 0, label: 'No sales' }], compare: null }, trend: { say: '', bars: [] }, estimate: null, avgSpend: { say: '', bars: [] }, days: { say: '', bars: [] }, hours: { say: '', bars: [] } }
   const pay = { mix: [], say: '', overTime: { weeks: [], series: [] }, avgSpend: [], failed: { rate: 0, count: 0, byChannel: [], reasons: [] }, fees: [], refunds: { count: 0, cents: 0, change: { text: 'No change' } } }
   const all = { ...loaded, tab: 'all', patterns: pat, payments: pay }
 
@@ -130,7 +131,7 @@ describe('full report suggestions', () => {
 
 describe('full report sheet names', () => {
   it('fits every name in Excel\'s 31 characters without cutting a word', async () => {
-    const pat = { findings: [], heat: { hours: [12], cells: [] }, trend: { say: '', bars: [] }, estimate: null, avgSpend: { say: '', bars: [] }, days: { say: '', bars: [] }, hours: { say: '', bars: [] } }
+    const pat = { findings: [], heat: { hours: [12], cells: [] }, weekHeat: { hours: [12], grids: [{ title: 'This week (so far), 30 Nov – 6 Dec', cells: [] }], legend: [{ level: 0, label: 'No sales' }], compare: null }, trend: { say: '', bars: [] }, estimate: null, avgSpend: { say: '', bars: [] }, days: { say: '', bars: [] }, hours: { say: '', bars: [] } }
     const pay = { mix: [], say: '', overTime: { weeks: [], series: [] }, avgSpend: [], failed: { rate: 0, count: 0, byChannel: [], reasons: [] }, fees: [], refunds: { count: 0, cents: 0, change: { text: 'No change' } } }
     const outs = { say: '', rows: [], lines: { weeks: [], series: [] }, mix: [] }
     const wb = new ExcelJS.Workbook()
@@ -144,5 +145,29 @@ describe('full report sheet names', () => {
       'Payments - Why payments failed', 'Payments - NETS fees', 'Payments - Refunds', 'Payments - Suggestions',
       'Outlets - Comparison', 'Outlets - Sales by week', 'Outlets - Payment mix', 'Outlets - Suggestions',
     ])
+  })
+})
+
+describe('Sales by hour in downloads', () => {
+  const weekHeat = buildWeekHeat({
+    hours: [9, 10],
+    weeks: [
+      { monday: '2026-11-30', heat: [{ dow: 0, hour: 9, grossCents: 1860 }] },
+      { monday: '2026-11-23', heat: [{ dow: 3, hour: 10, grossCents: 900 }] },
+    ],
+    nowIso: '2026-11-30T01:30:00Z',
+  })
+  const pat = { findings: [], heat: { hours: [9, 10], cells: [] }, weekHeat, trend: { say: '', bars: [] }, estimate: null, avgSpend: { say: '', bars: [] }, days: { say: '', bars: [] }, hours: { say: '', bars: [] } }
+
+  it('writes the chosen week with real figures and "Not yet", and the week before when comparing', () => {
+    const [sec] = insightsSections({ ...loaded, patterns: pat }, ['patterns'])
+    const busy = sec.charts.find((c) => c.sheet === 'When you are busy')
+    expect(busy.title).toBe('Sales by hour · This week (so far), 30 Nov – 6 Dec')
+    expect(busy.rows[0]).toEqual(['Mon 30 Nov', 1860, 'Not yet'])
+    expect(busy.rows[1]).toEqual(['Tue 1 Dec', 'Not yet', 'Not yet'])
+    const before = sec.charts.find((c) => c.sheet === 'Week before')
+    expect(before.title).toBe('Sales by hour · Week before, 23 – 29 Nov')
+    expect(before.rows[3]).toEqual(['Thu 26 Nov', 0, 900])
+    expect(busy.how).toContain('$1–$')
   })
 })

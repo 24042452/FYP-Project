@@ -226,3 +226,17 @@ test('TC-INS-11: Sales by hour shows a real week, live, with a dollar legend, a 
     await expect(box.getByText(/^Week before, /)).toBeVisible()
   }
 })
+
+test('TC-INS-12: the Sales patterns download follows the week and compare on screen', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'downloads checked on desktop')
+  await loginWithForm(page, 'retail@demo.local')
+  await page.goto('/insights?tab=patterns')
+  await page.getByTestId('week-heat').getByRole('link', { name: /Compare with the week before/ }).click()
+  await page.waitForURL(/compare=1/)
+  await page.getByRole('button', { name: 'Download' }).click()
+  const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('menuitem', { name: /Excel/ }).click()])
+  const ExcelJS = (await import('exceljs')).default
+  const wb = new ExcelJS.Workbook()
+  await wb.xlsx.load(await (await import('node:fs/promises')).readFile(await file.path()))
+  expect(wb.worksheets.map((w) => w.name)).toEqual(expect.arrayContaining(['When you are busy', 'Week before']))
+})
