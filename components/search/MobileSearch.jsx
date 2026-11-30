@@ -1,3 +1,4 @@
+// Feature: Search | full-screen search on phones
 'use client'
 
 import { useEffect, useId, useRef, useState } from 'react'

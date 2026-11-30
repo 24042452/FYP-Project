@@ -1,3 +1,4 @@
+// Feature: Portal layout | root HTML page: the font and the site title
 import { Inter } from "next/font/google";
 import "./globals.css";
 

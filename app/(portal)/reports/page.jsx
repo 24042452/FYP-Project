@@ -1,3 +1,4 @@
+// Feature: Reports & downloads | the Reports page: monthly Excel, check-up and Insights reports
 import Link from 'next/link'
 import { requirePage } from '@/lib/data/merchant'
 import { listLatestRunIds } from '@/lib/data/recon'

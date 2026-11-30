@@ -1,3 +1,4 @@
+// Feature: Insights | the Insights page with its four tabs and downloads
 import { redirect } from 'next/navigation'
 import { getCurrentMerchant } from '@/lib/data/merchant'
 import { getSelectedOutlet } from '@/lib/outlets/server'

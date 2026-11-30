@@ -1,3 +1,4 @@
+// Feature: Home | bars of how customers paid (payment types)
 /**
  * How customers paid, as shares of sales.
  * @param {{mix: {channel: string, label: string, pct: number}[]}} props

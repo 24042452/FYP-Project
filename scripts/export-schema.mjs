@@ -1,3 +1,4 @@
+// Feature: Database | builds one .sql file of all tables for the school server
 // Builds one importable .sql file from db/migrations/*.sql for a given schema (database) name.
 // Usage: node scripts/export-schema.mjs <schema-name> [--no-create]
 //   --no-create  leave out CREATE DATABASE / USE (import into an already-selected schema)

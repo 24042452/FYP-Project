@@ -1,3 +1,4 @@
+// Feature: Offers | cards for the offers a merchant can take up
 'use client'
 
 import { useState } from 'react'

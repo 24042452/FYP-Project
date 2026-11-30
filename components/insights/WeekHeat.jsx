@@ -1,3 +1,4 @@
+// Feature: Insights | Sales by hour for a real week, week picker, compare, legend
 'use client'
 
 import Link from 'next/link'

@@ -1,3 +1,4 @@
+// Feature: Portal layout | the portal frame: sidebar, top bar, phone menu and tab bar
 'use client'
 
 import { useState } from 'react'

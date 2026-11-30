@@ -1,3 +1,4 @@
+// Feature: Outlet menu | the Now showing pop-up after the outlet changes
 'use client'
 
 import { useEffect, useState } from 'react'

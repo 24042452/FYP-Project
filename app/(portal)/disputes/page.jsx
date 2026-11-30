@@ -1,3 +1,4 @@
+// Feature: Refunds & disputes | the Refunds & disputes page
 import { requirePage } from '@/lib/data/merchant'
 import { getSelectedOutlet } from '@/lib/outlets/server'
 import { listDisputes } from '@/lib/data/disputes'

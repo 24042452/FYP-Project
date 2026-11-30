@@ -1,3 +1,4 @@
+// Feature: Home | dollar amount that counts up when it appears
 'use client'
 
 import { useEffect, useRef, useState } from 'react'

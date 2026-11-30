@@ -1,3 +1,4 @@
+// Feature: Search | search box with live suggestions (tablet and desktop)
 'use client'
 
 import { useCallback, useEffect, useId, useRef, useState } from 'react'

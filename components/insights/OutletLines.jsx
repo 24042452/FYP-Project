@@ -1,3 +1,4 @@
+// Feature: Insights | sales by week, one line per outlet (Recharts)
 'use client'
 
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'

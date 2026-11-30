@@ -1,3 +1,4 @@
+// Feature: Promotions | the Promotions screen: cards, running and results
 'use client'
 
 import { useCallback, useRef, useState } from 'react'

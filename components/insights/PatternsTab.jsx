@@ -1,3 +1,4 @@
+// Feature: Insights | Sales patterns tab: best days, busy hours, month estimate
 import { InsightBars } from './InsightBars'
 import { Panel } from '@/components/dashboard/Panel'
 import { Suggestions } from './Suggestions'

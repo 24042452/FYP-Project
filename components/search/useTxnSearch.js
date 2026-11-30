@@ -1,3 +1,4 @@
+// Feature: Search | fetches payment suggestions from /api/v1/transactions as you type
 'use client'
 
 import { useEffect, useState } from 'react'

@@ -1,3 +1,4 @@
+// Feature: Offers | slide-out panel to take up an offer for chosen outlets
 'use client'
 
 import { useActionState, useEffect } from 'react'

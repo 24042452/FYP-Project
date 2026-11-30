@@ -1,3 +1,4 @@
+// Feature: Login | server action that checks the email and password and starts a session
 'use server'
 
 import { redirect } from 'next/navigation'

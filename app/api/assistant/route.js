@@ -1,3 +1,4 @@
+// Feature: NETS Assistant | API the chat box calls to get an answer from the merchant's own data
 import { z } from 'zod'
 import { getCurrentMerchant, findMerchantForUser } from '@/lib/data/merchant'
 import { canOpen } from '@/lib/access/rules'

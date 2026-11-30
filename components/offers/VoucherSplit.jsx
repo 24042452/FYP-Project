@@ -1,3 +1,4 @@
+// Feature: Offers | Voucher partners tab: split-payment preview
 'use client'
 
 import { useState } from 'react'

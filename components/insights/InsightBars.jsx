@@ -1,3 +1,4 @@
+// Feature: Insights | single bar chart with a dollar scale (Recharts)
 'use client'
 
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'

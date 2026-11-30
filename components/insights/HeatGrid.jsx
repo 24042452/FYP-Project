@@ -1,3 +1,4 @@
+// Feature: Insights | the coloured day-by-hour grid used by the heat map
 'use client'
 
 import { useRef, useState } from 'react'

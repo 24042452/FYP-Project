@@ -1,3 +1,4 @@
+// Feature: Offers | the Offers screen: filters, cards and Your offers
 'use client'
 
 import { useCallback, useRef, useState } from 'react'

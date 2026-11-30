@@ -1,3 +1,4 @@
+// Feature: Alerts | the alerts bell with its red count and dropdown
 'use client'
 
 import { useTransition } from 'react'

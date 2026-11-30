@@ -1,3 +1,4 @@
+// Feature: Insights | Last 4 weeks / 3 months / 6 months switch
 import Link from 'next/link'
 import { RANGES } from '@/lib/insights/model'
 import { insightsHref } from '@/lib/insights/links'

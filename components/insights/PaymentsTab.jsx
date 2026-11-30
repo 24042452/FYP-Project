@@ -1,3 +1,4 @@
+// Feature: Insights | Payments tab: how customers pay and the fees
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import { formatSGD } from '@/lib/money'

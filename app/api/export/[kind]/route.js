@@ -1,3 +1,4 @@
+// Feature: Reports & downloads | Excel and PDF downloads (check-up, payments, Insights)
 import { getCurrentMerchant } from '@/lib/data/merchant'
 import { canOpen } from '@/lib/access/rules'
 import { listTransactionsForExport } from '@/lib/data/transactions'

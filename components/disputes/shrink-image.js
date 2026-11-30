@@ -1,3 +1,4 @@
+// Feature: Refunds & disputes | makes phone photos smaller before they are uploaded
 // Make phone photos small before they are sent with a dispute answer, so a 4 MB photo becomes a few
 // hundred KB. Runs in the browser (canvas); `fitWithin` is the pure size maths.
 

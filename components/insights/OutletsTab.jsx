@@ -1,3 +1,4 @@
+// Feature: Insights | Outlets tab: compare each outlet
 import { formatSGD } from '@/lib/money'
 import { Panel } from '@/components/dashboard/Panel'
 import { Pill } from '@/components/dashboard/Pill'

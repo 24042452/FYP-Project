@@ -1,3 +1,4 @@
+// Feature: Sales & payments | slide-out panel with one payment's details
 'use client'
 
 import { useEffect, useRef, useState } from 'react'

@@ -1,3 +1,4 @@
+// Feature: Home | card showing where the latest check-up stands
 import Link from 'next/link'
 import { Panel } from './Panel'
 

@@ -1,3 +1,4 @@
+// Feature: Money to my bank | the Money to my bank page (NETS payouts / settlements)
 import Link from 'next/link'
 import { requirePage } from '@/lib/data/merchant'
 import { getSettlementTotals, listSettlements } from '@/lib/data/settlements'

@@ -1,3 +1,4 @@
+// Feature: Home | recent money to the bank, with a plain status
 import { Pill } from './Pill'
 
 /**

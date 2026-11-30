@@ -1,3 +1,4 @@
+// Feature: Insights | weekly sales bars split by payment type (Recharts)
 'use client'
 
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'

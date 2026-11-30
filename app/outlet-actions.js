@@ -1,3 +1,4 @@
+// Feature: Outlet menu | remembers which outlet is chosen in the Showing menu
 'use server'
 
 import { cookies } from 'next/headers'

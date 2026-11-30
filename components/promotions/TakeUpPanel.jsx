@@ -1,3 +1,4 @@
+// Feature: Promotions | form to take up a promotion for chosen outlets
 'use client'
 
 import { useActionState, useEffect } from 'react'

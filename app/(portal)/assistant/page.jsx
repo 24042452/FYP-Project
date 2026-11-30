@@ -1,3 +1,4 @@
+// Feature: NETS Assistant | the Ask NETS Assistant page
 import { requirePage } from '@/lib/data/merchant'
 import { MerchantWideNote } from '@/components/layout/MerchantWideNote'
 import { Chat } from '@/components/assistant/Chat'

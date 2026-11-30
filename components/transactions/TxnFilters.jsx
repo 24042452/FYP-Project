@@ -1,3 +1,4 @@
+// Feature: Sales & payments | filters for the payment list (dates, type, status)
 import Link from 'next/link'
 import { CHANNELS, CHANNEL_LABELS } from '@/lib/channels'
 import { addDays, monthStart } from '@/lib/dates'

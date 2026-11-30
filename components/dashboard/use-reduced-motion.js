@@ -1,3 +1,4 @@
+// Feature: Shared | turns animations off when the device asks for less motion
 'use client'
 
 import { useSyncExternalStore } from 'react'

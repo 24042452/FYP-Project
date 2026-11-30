@@ -1,3 +1,4 @@
+// Feature: Shared | slide-in side panel used by Promotions and Offers
 'use client'
 
 import { useRef } from 'react'

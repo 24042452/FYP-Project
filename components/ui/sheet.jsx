@@ -1,3 +1,4 @@
+// Feature: UI kit | slide-in sheet, used for the phone menu (shadcn/ui, Radix)
 "use client";
 import * as React from "react";
 import { cn } from "@/lib/utils";

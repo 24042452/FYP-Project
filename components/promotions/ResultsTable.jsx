@@ -1,3 +1,4 @@
+// Feature: Promotions | results of finished promotions
 import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react'
 import { EmptyState } from '@/components/dashboard/Panel'
 

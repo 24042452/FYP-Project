@@ -1,3 +1,4 @@
+// Feature: Portal layout | the sidebar menu (follows the person's role)
 'use client'
 
 import Link from 'next/link'

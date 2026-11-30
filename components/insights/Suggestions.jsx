@@ -1,3 +1,4 @@
+// Feature: Insights | suggestions: what we noticed and what to do
 import Link from 'next/link'
 import { ArrowRight, Lightbulb } from 'lucide-react'
 import { Panel } from '@/components/dashboard/Panel'

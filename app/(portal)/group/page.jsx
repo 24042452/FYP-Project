@@ -1,3 +1,4 @@
+// Feature: Group overview | head office's overview of every franchisee in the group
 import { requirePage } from '@/lib/data/merchant'
 import { getDailySales } from '@/lib/data/sales'
 import { getSettlementSummary } from '@/lib/data/settlements'

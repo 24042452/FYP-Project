@@ -1,3 +1,4 @@
+// Feature: Home | daily sales bar chart (Recharts)
 'use client'
 
 import { Bar, BarChart, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis } from 'recharts'

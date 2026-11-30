@@ -1,3 +1,4 @@
+// Feature: Insights | payment mix bars and the shared chart colours
 import { formatSGD } from '@/lib/money'
 
 /** Blues for several series (outlets), in order. */

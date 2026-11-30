@@ -1,3 +1,4 @@
+// Feature: Promotions | two tabs under a page heading (Promotions and Offers)
 import Link from 'next/link'
 
 /**

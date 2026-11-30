@@ -1,3 +1,4 @@
+// Feature: Promotions | a promotion that is running now, with a Stop button
 'use client'
 
 import { useActionState, useEffect, useRef, useState } from 'react'

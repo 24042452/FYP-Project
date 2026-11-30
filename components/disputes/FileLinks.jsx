@@ -1,3 +1,4 @@
+// Feature: Refunds & disputes | links to the evidence files and status icons
 import { Check, Clock, FileText, RotateCcw, TriangleAlert } from 'lucide-react'
 
 const PILL_ICONS = { alert: TriangleAlert, clock: Clock, tick: Check, refund: RotateCcw }

@@ -1,3 +1,4 @@
+// Feature: Insights | Download menu: PDF or Excel for a tab or the full report
 'use client'
 
 import { ChevronDown, Download, FileSpreadsheet, FileText } from 'lucide-react'

@@ -1,3 +1,4 @@
+// Feature: Bills | the Bills & charges page (NETS invoices)
 import { requirePage } from '@/lib/data/merchant'
 import { listInvoiceLines, listInvoices } from '@/lib/data/invoices'
 import { sgtDate } from '@/lib/dates'

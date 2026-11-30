@@ -1,3 +1,4 @@
+// Feature: NETS Assistant | the chat box: questions, answers and suggested questions
 'use client'
 
 import Link from 'next/link'

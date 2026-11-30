@@ -1,3 +1,4 @@
+// Feature: Reports & downloads | builds the Insights PDF (React-PDF)
 import { Document, Page, Rect, StyleSheet, Svg, Text, View, renderToBuffer } from '@react-pdf/renderer'
 import { formatSGD } from '../money.js'
 import { insightsSections } from './insights-content.js'

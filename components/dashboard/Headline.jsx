@@ -1,3 +1,4 @@
+// Feature: Home | the answer-first sentence at the top of Home
 'use client'
 
 import { AnimatedMoney } from './AnimatedMoney'

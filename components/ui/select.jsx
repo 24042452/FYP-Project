@@ -1,3 +1,4 @@
+// Feature: UI kit | select box (shadcn/ui, Radix)
 "use client";
 import * as React from "react";
 import { cn } from "@/lib/utils";

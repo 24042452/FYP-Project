@@ -1,3 +1,4 @@
+// Feature: Home | the Home page: answer first, health score, this week in numbers, money to the bank
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { canOpen } from '@/lib/access/rules'

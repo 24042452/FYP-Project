@@ -1,3 +1,4 @@
+// Feature: Outlet menu | the Showing menu to pick one outlet or all outlets
 'use client'
 
 import { useState, useTransition } from 'react'

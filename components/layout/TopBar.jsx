@@ -1,3 +1,4 @@
+// Feature: Portal layout | top bar: search, alerts, user, role and Log out
 'use client'
 
 import { Suspense } from 'react'

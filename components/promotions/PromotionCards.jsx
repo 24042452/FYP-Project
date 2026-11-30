@@ -1,3 +1,4 @@
+// Feature: Promotions | cards for the ready-made promotions
 'use client'
 
 import { useState } from 'react'

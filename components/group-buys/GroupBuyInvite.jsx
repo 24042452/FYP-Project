@@ -1,3 +1,4 @@
+// Feature: Group Buys | what a customer sees and does on the invite page
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'

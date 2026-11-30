@@ -1,3 +1,4 @@
+// Feature: Home | Today / This week / This month switch
 import Link from 'next/link'
 
 const OPTIONS = [

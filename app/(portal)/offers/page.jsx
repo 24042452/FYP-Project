@@ -1,3 +1,4 @@
+// Feature: Offers | the Offers page: NETS and partner offers, voucher partners tab
 import { requirePage } from '@/lib/data/merchant'
 import { getSelectedOutlet } from '@/lib/outlets/server'
 import { listOutlets } from '@/lib/data/outlets'

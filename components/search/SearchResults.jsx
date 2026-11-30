@@ -1,3 +1,4 @@
+// Feature: Search | the list of matching payments under the search box
 'use client'
 
 import { Loader2 } from 'lucide-react'

@@ -1,3 +1,4 @@
+// Feature: Promotions | the Promotions page: ready-made promotions and the Your own tab
 import { requirePage } from '@/lib/data/merchant'
 import { getSelectedOutlet } from '@/lib/outlets/server'
 import { listOutlets } from '@/lib/data/outlets'

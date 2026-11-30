@@ -1,3 +1,4 @@
+// Feature: Sales & payments | the payment list with Show more
 'use client'
 
 import { useState, useTransition } from 'react'

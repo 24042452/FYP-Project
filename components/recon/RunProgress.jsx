@@ -1,3 +1,4 @@
+// Feature: Check-up | progress bar while the check-up runs
 'use client'
 
 import { useActionState, useEffect, useRef, useState } from 'react'

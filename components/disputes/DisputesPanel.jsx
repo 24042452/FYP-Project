@@ -1,3 +1,4 @@
+// Feature: Refunds & disputes | the Disputes panel: open cases, then closed ones
 'use client'
 
 import { useCallback, useRef, useState } from 'react'

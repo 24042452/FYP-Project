@@ -1,3 +1,4 @@
+// Feature: Database | applies new database changes (npm run migrate)
 // Applies db/migrations/*.sql in name order. Usage: npm run migrate
 import mysql from 'mysql2/promise'
 import { sslOptions } from '../lib/db-ssl.js'

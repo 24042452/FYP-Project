@@ -1,3 +1,4 @@
+// Feature: Promotions | server actions for promotions the merchant builds themself (Your own)
 'use server'
 
 import { revalidatePath } from 'next/cache'

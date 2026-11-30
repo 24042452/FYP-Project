@@ -1,3 +1,4 @@
+// Feature: Refunds & disputes | shared button styles for the dispute screens
 // Button looks shared by the dispute case, the Decline form and the Accept confirmation.
 // Decline = solid red; Accept = white with a blue outline and blue text (user's rule, 2026-11-23).
 

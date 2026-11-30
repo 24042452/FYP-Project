@@ -1,3 +1,4 @@
+// Feature: Access & roles | head office's Franchisee menu in the sidebar
 'use client'
 
 import { useState, useTransition } from 'react'

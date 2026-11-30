@@ -1,3 +1,4 @@
+// Feature: Group Buys | merchant screen to create, share and close group deals
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'

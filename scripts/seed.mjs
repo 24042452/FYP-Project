@@ -1,3 +1,4 @@
+// Feature: Demo data | loads the demo businesses into the database (npm run seed)
 // Loads the two demo merchants (synthetic data) into the database. Usage: npm run seed
 // Idempotent: each merchant is deleted (cascade) and re-inserted in one transaction.
 import mysql from 'mysql2/promise'

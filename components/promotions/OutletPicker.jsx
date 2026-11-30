@@ -1,3 +1,4 @@
+// Feature: Promotions | tick which outlets a promotion or offer applies to
 'use client'
 
 import { useState } from 'react'

@@ -1,3 +1,4 @@
+// Feature: Promotions | server actions to take up or stop a ready-made promotion
 'use server'
 
 import { revalidatePath } from 'next/cache'

@@ -1,3 +1,4 @@
+// Feature: Reports & downloads | builds the check-up PDF and bill (invoice) PDF (React-PDF)
 import { Document, Page, StyleSheet, Text, View, renderToBuffer } from '@react-pdf/renderer'
 import { formatSGD } from '../money.js'
 import { formatDayLabel } from '../dashboard/home-model.js'

@@ -1,3 +1,4 @@
+// Feature: Insights | side-by-side bars for Day / Week / Month comparison (Recharts)
 'use client'
 
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'

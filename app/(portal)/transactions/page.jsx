@@ -1,3 +1,4 @@
+// Feature: Sales & payments | the Sales & payments page: payment list with filters
 import Link from 'next/link'
 import { getCurrentMerchant } from '@/lib/data/merchant'
 import { getSelectedOutlet } from '@/lib/outlets/server'
