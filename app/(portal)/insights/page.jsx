@@ -5,6 +5,9 @@ import { parseRange } from '@/lib/insights/model'
 import { parsePeriod } from '@/lib/insights/periods'
 import { loadInsights, parseTab } from '@/lib/insights/load'
 import { tabHasData } from '@/lib/insights/empty'
+import { weekOptions } from '@/lib/insights/week-heat'
+import { insightsHref } from '@/lib/insights/links'
+import { sgtDate } from '@/lib/dates'
 import { InsightTabs } from '@/components/insights/InsightTabs'
 import { OverviewTab } from '@/components/insights/OverviewTab'
 import { PatternsTab } from '@/components/insights/PatternsTab'
@@ -31,8 +34,27 @@ export default async function InsightsPage({ searchParams }) {
   const outletId = selected?.id ?? null
 
   // Outlets needs several outlets and none picked; otherwise the loader gives Overview (`data.tab`).
-  const data = await loadInsights({ merchant, outletId, tab: parseTab(first(sp?.tab)), period, range, nowIso: new Date().toISOString(), fallback: true })
+  const nowIso = new Date().toISOString()
+  const compare = first(sp?.compare) === '1'
+  const data = await loadInsights({ merchant, outletId, tab: parseTab(first(sp?.tab)), period, range, nowIso, fallback: true, week: first(sp?.week) ?? null, compare })
   const tab = data.tab
+  // Downloads follow the screen, including the week shown in "Sales by hour".
+  const weekQuery = data.week ? `&week=${data.week}${data.compare ? '&compare=1' : ''}` : ''
+  // "Sales by hour" week picker: links keep the range; "This week" is the default (left out of the address).
+  const options = weekOptions(sgtDate(nowIso))
+  const weekHref = (/** @type {string | null} */ week, /** @type {boolean} */ cmp) =>
+    insightsHref({ tab: 'patterns', period, range, week: week === options[0].monday ? null : week, compare: cmp })
+  const weekNav =
+    tab === 'patterns' && data.week
+      ? {
+          current: data.week,
+          compare: Boolean(data.compare),
+          thisHref: weekHref(options[0].monday, Boolean(data.compare)),
+          lastHref: weekHref(options[1].monday, Boolean(data.compare)),
+          compareHref: weekHref(data.week, !data.compare),
+          options: options.map((o) => ({ ...o, href: weekHref(o.monday, Boolean(data.compare)) })),
+        }
+      : null
 
   return (
     <div className="flex flex-col gap-5 sm:gap-6">
@@ -41,7 +63,7 @@ export default async function InsightsPage({ searchParams }) {
           <h1 className="text-[28px] leading-tight font-bold">Insights</h1>
           <p className="mt-1 text-[14px] text-ink-3">Analytics · {selected ? selected.name : 'the whole business'}</p>
         </div>
-        {tab !== 'overview' ? <RangeNav tab={tab} period={period} range={range} /> : null}
+        {tab !== 'overview' ? <RangeNav tab={tab} period={period} range={range} week={data.week && data.week !== options[0].monday ? data.week : null} compare={Boolean(data.compare)} /> : null}
       </div>
 
       <InsightTabs
@@ -51,8 +73,8 @@ export default async function InsightsPage({ searchParams }) {
         range={range}
         actions={
           <>
-            <DownloadMenu label="Download" query={`scope=tab&tab=${tab}&period=${period}&range=${range}`} />
-            <DownloadMenu label="Full report" primary query={`scope=full&period=${period}&range=${range}`} />
+            <DownloadMenu label="Download" query={`scope=tab&tab=${tab}&period=${period}&range=${range}${weekQuery}`} />
+            <DownloadMenu label="Full report" primary query={`scope=full&period=${period}&range=${range}${weekQuery}`} />
           </>
         }
       />
@@ -64,7 +86,7 @@ export default async function InsightsPage({ searchParams }) {
           </Panel>
         ) : null}
         {tab === 'overview' ? <OverviewTab model={data.overview} suggestions={data.suggestions} period={period} range={range} /> : null}
-        {tab === 'patterns' && tabHasData(tab, data) ? <PatternsTab model={data.patterns} suggestions={data.suggestions} /> : null}
+        {tab === 'patterns' && tabHasData(tab, data) ? <PatternsTab model={data.patterns} suggestions={data.suggestions} weekNav={weekNav} /> : null}
         {tab === 'outlets' && tabHasData(tab, data) ? <OutletsTab model={data.outlets} suggestions={data.suggestions} /> : null}
         {tab === 'payments' && tabHasData(tab, data) ? <PaymentsTab model={data.payments} suggestions={data.suggestions} /> : null}
       </SwitchFx>

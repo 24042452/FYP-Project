@@ -101,3 +101,19 @@ describe('loadInsights', () => {
     expect(r.suggestions.some((s) => s.id === 'month_on_track')).toBe(false)
   })
 })
+
+describe('loadInsights: the week heat map', () => {
+  it('shows the chosen week, and the week before when comparing', async () => {
+    const last = await loadInsights({ merchant: merchant(M), outletId: null, tab: 'patterns', period: 'day', range: '3m', nowIso: NOW, week: '2026-11-16' })
+    expect(last.patterns.weekHeat.grids[0].title).toMatch(/^Last week, 16 – 22 Nov/)
+    expect(last.patterns.weekHeat.grids[0].cells.reduce((t, c) => t + c.cents, 0)).toBe(4000)
+    const both = await loadInsights({ merchant: merchant(M), outletId: null, tab: 'patterns', period: 'day', range: '3m', nowIso: NOW, compare: true })
+    expect(both.patterns.weekHeat.grids.map((g) => g.label)).toEqual(['This week (so far)', 'Week before'])
+    expect(both.patterns.weekHeat.compare).not.toBeNull()
+  })
+
+  it('follows the chosen outlet', async () => {
+    const a = await loadInsights({ merchant: merchant(M), outletId: A, tab: 'patterns', period: 'day', range: '3m', nowIso: NOW, week: '2026-11-16' })
+    expect(a.patterns.weekHeat.grids[0].cells.reduce((t, c) => t + c.cents, 0)).toBe(0) // last week's sales were at Beta
+  })
+})

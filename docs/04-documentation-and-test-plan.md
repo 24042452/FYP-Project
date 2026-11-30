@@ -85,15 +85,18 @@ Refunds & disputes rows:
 | TC-INS-08b | Monthly report rules | Outlet manager; owner | Ask for a month report; ask for a future month | 403; 400 | e2e `insights.spec.js` | Pass |
 | TC-INS-09 | Heat map by keyboard | Ah Hock owner, desktop | Tab into the heat map, press the arrow keys | One stop in the tab order; the figure follows the arrows; chart drawings hidden from screen readers (lists read instead) | e2e `insights.spec.js` | Pass |
 | TC-INS-10 | Download ignores a foreign outlet | Tan & Sons owner with another business's outlet in the outlet cookie | Download the Overview Excel | Tan & Sons, "All outlets", nothing from the other business | e2e `insights.spec.js` | Pass |
+| TC-INS-11 | Sales by hour by week | Tan & Sons owner | Open Sales patterns; pick Last week; turn on Compare | This week (so far) by default with a dollar legend and Not yet; Last week title; two grids on desktop, a switch on phones, a compare line | e2e `insights.spec.js` | Pass |
+| TC-INS-12 | Week in downloads | Tan & Sons owner, compare on | Download Sales patterns as Excel | Sheets "When you are busy" and "Week before" | e2e `insights.spec.js` | Pass |
+| TC-INS-13 | Range keeps the week | Tan & Sons owner on Last week with compare | Change the range to 6 months | The week and compare stay | e2e `insights.spec.js` | Pass |
 | TC-GB-04 | Group Buy access | Outlet manager; a browser with no login | Open /group-buys; call the invite API and the merchant API | Outlet manager sent Home; unknown invite 404; merchant API 401 | e2e `marketing-additions.spec.js` | Pass |
 
 ## 4. Results (2026-11-29)
 
 | Suite | Command | Result |
 |---|---|---|
-| Unit (Vitest) | `npm test` | 59 files, 631 tests passed |
-| Integration (Vitest + MySQL 8, `nets_portal_test`) | `npm run test:integration` | 20 files, 218 tests passed |
-| End-to-end (Playwright, Microsoft Edge, desktop 1280x800 and iPhone 13) | `npm run test:e2e` | 122 passed, 18 skipped (tests that run on one viewport only, by design: desktop-only or phone-only), 140 total across desktop and iPhone 13, against `npm run build && npm start` |
+| Unit (Vitest) | `npm test` | 60 files, 648 tests passed |
+| Integration (Vitest + MySQL 8, `nets_portal_test`) | `npm run test:integration` | 20 files, 220 tests passed |
+| End-to-end (Playwright, Microsoft Edge, desktop 1280x800 and iPhone 13) | `npm run test:e2e` | 127 passed, 19 skipped (tests that run on one viewport only, by design: desktop-only or phone-only), 146 total across desktop and iPhone 13, against `npm run build && npm start` |
 | Lint | `npm run lint` | no problems |
 
 Not yet done: AI evaluation set against a live model, accessibility scan (axe), usability sessions, UAT. GitHub Actions (`.github/workflows/ci.yml`) runs lint, unit and integration tests; e2e is run locally only because it needs a seeded database and a browser.

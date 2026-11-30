@@ -1,7 +1,7 @@
 import { InsightBars } from './InsightBars'
 import { Panel } from '@/components/dashboard/Panel'
 import { Suggestions } from './Suggestions'
-import { HeatGrid } from './HeatGrid'
+import { WeekHeat } from './WeekHeat'
 
 const FINDING_COLS = { 1: 'md:grid-cols-1', 2: 'md:grid-cols-2', 3: 'md:grid-cols-3' }
 
@@ -10,9 +10,9 @@ const Say = ({ say }) => (say ? <p className="m-0 mb-1 text-[15px] text-ink-2">{
 
 /**
  * Sales patterns: what we noticed, then when the business is busy and how it trends.
- * @param {{model: any, suggestions: any[]}} props `model` from buildInsightsModel
+ * @param {{model: any, suggestions: any[], weekNav?: import('./WeekHeat').WeekNav | null}} props `model` from loadInsights (patterns)
  */
-export function PatternsTab({ model: m, suggestions }) {
+export function PatternsTab({ model: m, suggestions, weekNav = null }) {
   const current = m.trend.bars.find((b) => b.partial)
   const monthNow = current ? current.value.split(' so far')[0] : 'this month'
   const trendBars = m.estimate
@@ -43,10 +43,7 @@ export function PatternsTab({ model: m, suggestions }) {
         ))}
       </section>
 
-      <Panel title="When you're busy" tech="Average sales by weekday and hour">
-        <p className="m-0 -mt-1 mb-3 text-[13px] text-ink-3">How to read this: each square is one hour on one weekday. The darker it is, the more you sell then on average.</p>
-        <HeatGrid hours={m.heat.hours} cells={m.heat.cells} />
-      </Panel>
+      <WeekHeat key={`${weekNav?.current ?? ""}|${weekNav?.compare ? 1 : 0}`} heat={m.weekHeat} nav={weekNav} />
 
       <div className="grid gap-5 lg:grid-cols-2">
         <Panel title="Sales by month" tech="Revenue trend, last 6 months">

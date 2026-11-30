@@ -13,7 +13,7 @@ test('TC-INS-01: Sales patterns shows findings and the charts, and the range can
   const grid = page.getByTestId('heat-grid')
   for (const d of ['Mon', 'Sun']) await expect(grid.getByRole('rowheader', { name: d })).toBeVisible()
   await grid.getByRole('button').first().click()
-  await expect(grid.getByText(/^Mon .+: (\$[\d,]+ on average|no sales)$/)).toBeVisible()
+  await expect(grid.getByText(/^Mon \d+ \w+, .+: (\$[\d,]+|no sales|not yet)$/)).toBeVisible()
   await expect(page.getByText(/Dashed bar: estimate for/)).toBeVisible()
   // One stall: no outlet comparison.
   await expect(page.getByRole('heading', { name: /Sales by outlet/ })).toHaveCount(0)
@@ -196,4 +196,70 @@ test("TC-INS-10: a download ignores an outlet cookie that belongs to another bus
   expect(about).toContain('Tan & Sons')
   expect(about).toContain('All outlets')
   expect(about).not.toMatch(/Kopi|KC East/)
+})
+
+test('TC-INS-11: Sales by hour shows a real week, live, with a dollar legend, a week picker and a compare mode', async ({ page }) => {
+  await loginWithForm(page, 'retail@demo.local')
+  await page.goto('/insights?tab=patterns')
+  const panel = page.getByTestId('week-heat')
+  await expect(panel.getByRole('heading', { name: /^Sales by hour/ })).toBeVisible()
+  await expect(panel.getByText(/^This week \(so far\), /)).toBeVisible()
+  const legend = panel.getByTestId('heat-legend')
+  await expect(legend).toContainText('No sales')
+  await expect(legend).toContainText('an hour')
+
+  // Last week has sales every day whatever day the test runs, and nothing in it is "not yet".
+  await panel.getByRole('link', { name: 'Last week' }).click()
+  await page.waitForURL(/week=\d{4}-\d{2}-\d{2}/)
+  const last = page.getByTestId('week-heat')
+  await expect(last.getByText(/^Last week, /)).toBeVisible()
+  await expect(last.getByTestId('heat-legend')).toContainText(/Up to \$\d+/)
+  await expect(last.getByTestId('heat-legend')).not.toContainText('Not yet')
+  await expect(last.getByText(/grey stripes/)).toHaveCount(0)
+
+  await last.getByRole('link', { name: /Compare with the week before/ }).click()
+  await page.waitForURL(/compare=1/)
+  const box = page.getByTestId('week-heat')
+  await expect(box.getByRole('link', { name: /Compare with the week before \(on\)/ })).toBeVisible()
+  await expect(box.getByTestId('heat-compare')).toContainText(/the week before \((▲|▼|No change|New)/)
+  const grids = box.locator('[data-testid="heat-grid"]:visible')
+  if ((page.viewportSize()?.width ?? 1280) >= 1024) {
+    await expect(grids).toHaveCount(2)
+  } else {
+    await expect(grids).toHaveCount(1)
+    await box.getByRole('button', { name: 'Week before' }).click()
+    await expect(box.getByText(/^Week before, /)).toBeVisible()
+    // Picking another week starts again on that week, not on "Week before".
+    await box.getByRole('link', { name: 'This week' }).click()
+    await page.waitForURL((url) => !url.search.includes('week='))
+    await expect(page.getByTestId('week-heat').getByRole('button', { name: 'This week' })).toHaveAttribute('aria-pressed', 'true')
+  }
+})
+
+test('TC-INS-12: the Sales patterns download follows the week and compare on screen', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'downloads checked on desktop')
+  await loginWithForm(page, 'retail@demo.local')
+  await page.goto('/insights?tab=patterns')
+  await page.getByTestId('week-heat').getByRole('link', { name: /Compare with the week before/ }).click()
+  await page.waitForURL(/compare=1/)
+  await page.getByRole('button', { name: 'Download' }).click()
+  const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('menuitem', { name: /Excel/ }).click()])
+  const ExcelJS = (await import('exceljs')).default
+  const wb = new ExcelJS.Workbook()
+  await wb.xlsx.load(await (await import('node:fs/promises')).readFile(await file.path()))
+  expect(wb.worksheets.map((w) => w.name)).toEqual(expect.arrayContaining(['Sales by hour', 'Week before']))
+})
+
+test('TC-INS-13: changing the range keeps the chosen week and compare', async ({ page }) => {
+  await loginWithForm(page, 'retail@demo.local')
+  await page.goto('/insights?tab=patterns')
+  await page.getByTestId('week-heat').getByRole('link', { name: 'Last week' }).click()
+  await page.waitForURL(/week=/)
+  await page.getByTestId('week-heat').getByRole('link', { name: /Compare with the week before/ }).click()
+  await page.waitForURL(/compare=1/)
+  await page.getByRole('navigation', { name: 'Time range' }).getByRole('link', { name: /6 months/ }).click()
+  await page.waitForURL(/range=6m/)
+  expect(page.url()).toMatch(/week=\d{4}-\d{2}-\d{2}/)
+  expect(page.url()).toMatch(/compare=1/)
+  await expect(page.getByTestId('week-heat').getByText(/^Last week, /)).toBeVisible()
 })

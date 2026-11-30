@@ -97,7 +97,10 @@ export async function GET(request, { params }) {
     const range = parseRange(sp.get('range'))
     const { selected } = await getSelectedOutlet(merchant)
     const nowIso = new Date().toISOString()
-    const loaded = await loadInsights({ merchant, outletId: selected?.id ?? null, tab: scope === 'full' ? 'all' : tab, period, range, nowIso })
+    const loaded = await loadInsights({
+      merchant, outletId: selected?.id ?? null, tab: scope === 'full' ? 'all' : tab, period, range, nowIso,
+      week: sp.get('week'), compare: sp.get('compare') === '1',
+    })
     if (scope === 'tab' && tab === 'outlets' && !loaded.showOutlets) return fail(400, 'Not available: Outlets needs several outlets and "All outlets".')
     const tabs = scope === 'full' ? TABS.filter((t) => t !== 'outlets' || loaded.showOutlets) : [tab]
     const header = {
