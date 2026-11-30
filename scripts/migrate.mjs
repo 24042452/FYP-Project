@@ -1,3 +1,4 @@
+// Feature: Database | applies new database changes (npm run migrate)
 // Applies db/migrations/*.sql in name order. Usage: npm run migrate
 import mysql from 'mysql2/promise'
 import { sslOptions } from '../lib/db-ssl.js'
@@ -8,6 +9,7 @@ import { fileURLToPath } from 'node:url'
 const here = path.dirname(fileURLToPath(import.meta.url))
 const MIGRATIONS_DIR = path.join(here, '..', 'db', 'migrations')
 
+// Section: Apply new migrations
 /**
  * Apply every pending migration. MySQL commits DDL implicitly, so a failing file
  * can leave a partial schema; fix the file and drop what it created before re-running.
@@ -42,6 +44,7 @@ export async function migrate(url = process.env.DATABASE_ADMIN_URL) {
   return applied
 }
 
+// Section: Run from the command line (npm run migrate)
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   migrate()
     .then((applied) => {

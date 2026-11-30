@@ -1,3 +1,4 @@
+// Feature: Outlet menu | the Showing menu to pick one outlet or all outlets
 'use client'
 
 import { useState, useTransition } from 'react'
@@ -20,6 +21,7 @@ export function OutletPicker({ outlets, selectedId, idSuffix = '' }) {
 
   if (outlets.length === 0) return null
 
+  // Section: One outlet | just its name, no menu
   if (outlets.length === 1) {
     return (
       <div className="flex flex-col gap-1 px-1">
@@ -29,6 +31,7 @@ export function OutletPicker({ outlets, selectedId, idSuffix = '' }) {
     )
   }
 
+  // Section: Showing menu | All outlets or one outlet; shows Now showing after a switch
   return (
     <div className="flex flex-col gap-1 px-1">
       <div className="flex items-center justify-between px-1">
@@ -66,6 +69,7 @@ export function OutletPicker({ outlets, selectedId, idSuffix = '' }) {
           <option key={o.id} value={o.id}>{o.name}</option>
         ))}
       </select>
+      {/* Section: Couldn't switch outlet */}
       {failed ? (
         <p role="alert" className="px-1 text-[13px] font-medium text-bad">
           Couldn’t switch outlet. Please try again.

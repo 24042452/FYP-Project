@@ -1,3 +1,4 @@
+// Feature: Group Buys | what a customer sees and does on the invite page
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
@@ -14,6 +15,7 @@ function moneyToCents(value) {
   return Number.isSafeInteger(cents) && cents > 0 ? cents : null
 }
 
+// Section: Group status wording | Taking members, Group locked, Demo complete, Invite expired
 function statusDetails(status) {
   if (status === 'open') return { label: 'Taking members', tone: 'info' }
   if (status === 'locked') return { label: 'Group locked', tone: 'warn' }
@@ -22,6 +24,7 @@ function statusDetails(status) {
   return { label: 'Closed', tone: 'mute' }
 }
 
+// Section: Discount wording
 function discountText(reward) {
   if (reward.type === 'flat_percent') return `${reward.value}% off each sample order`
   if (reward.type === 'flat_fixed') return `${formatSGD(reward.valueCents)} off each sample order`
@@ -47,6 +50,7 @@ export function GroupBuyInvite({ token }) {
   const [extraItemTitle, setExtraItemTitle] = useState('')
   const [extraItemPrice, setExtraItemPrice] = useState('')
 
+  // Section: Load the group | and check again every 5 seconds
   const loadGroup = useCallback(async (quiet = false) => {
     try {
       const response = await fetch(`/api/group-buys/${encodeURIComponent(token)}`, { cache: 'no-store' })
@@ -70,6 +74,7 @@ export function GroupBuyInvite({ token }) {
     return () => window.clearInterval(timer)
   }, [loadGroup, token])
 
+  // Section: Send an action | join, pay, leave or add an item, then show the result
   async function sendAction(action, extras = {}) {
     setError('')
     setMessage('')
@@ -106,6 +111,7 @@ export function GroupBuyInvite({ token }) {
     }
   }
 
+  // Section: Who can do what | join, add items, pay, leave
   const currentMember = group?.members.find((member) => member.id === memberId)
   const activeMember = currentMember?.active ? currentMember : null
   const currentPrice = group?.pricing.members.find((member) => member.id === memberId)
@@ -115,6 +121,7 @@ export function GroupBuyInvite({ token }) {
   const canPay = group?.status === 'locked' && group.flow === 'split_link' && activeMember && currentMember.paymentStatus === 'pending'
   const canLeave = group?.status === 'locked' && group.flow === 'split_link' && activeMember && !activeMember.isHost
 
+  // Section: Opening and unavailable messages
   if (loading) {
     return <main className="mx-auto max-w-2xl p-4 sm:py-10"><p className="text-[15px] text-ink-2">Opening group invite…</p></main>
   }
@@ -130,6 +137,7 @@ export function GroupBuyInvite({ token }) {
 
   return (
     <main className="mx-auto flex max-w-2xl flex-col gap-5 p-4 sm:py-10">
+      {/* Section: Group summary | title, discount, status, numbers and size bar */}
       <header className="rounded-2xl border border-line bg-white p-5 shadow-panel sm:p-7">
         <p className="text-[14px] font-medium text-ink-2">NETS Merchant Portal · Group Buy demo</p>
         <div className="mt-2 flex flex-wrap items-start justify-between gap-3">
@@ -154,6 +162,7 @@ export function GroupBuyInvite({ token }) {
         </p>
       </header>
 
+      {/* Section: Safe demo note and messages */}
       <div className="rounded-xl border border-info-line bg-info-bg px-4 py-3 text-[14px] text-info">
         This is a safe demo: no real payment, voucher, card number, QR code, or personal contact details are collected.
       </div>
@@ -161,6 +170,7 @@ export function GroupBuyInvite({ token }) {
       {message ? <p role="status" className="rounded-lg border border-ok-line bg-ok-bg px-4 py-3 text-[14px] text-ok">{message}</p> : null}
       {group.note ? <p className="rounded-lg border border-warn-line bg-warn-bg px-4 py-3 text-[14px] text-warn">{group.note} Any earlier payments shown here were simulated only.</p> : null}
 
+      {/* Section: Join this group */}
       {canJoin ? (
         <section className="rounded-2xl border border-line bg-white p-5 shadow-panel sm:p-6">
           <h2 className="text-[18px] font-semibold text-ink">Join this group</h2>
@@ -191,6 +201,7 @@ export function GroupBuyInvite({ token }) {
         </section>
       ) : null}
 
+      {/* Section: Your sample order */}
       {canAddItems ? (
         <section className="rounded-2xl border border-line bg-white p-5 shadow-panel sm:p-6">
           <h2 className="text-[18px] font-semibold text-ink">Your sample order</h2>
@@ -219,6 +230,7 @@ export function GroupBuyInvite({ token }) {
         </section>
       ) : null}
 
+      {/* Section: Your place in the group | Simulate my payment, Leave group */}
       {activeMember && currentPrice ? (
         <section className="rounded-2xl border border-line bg-white p-5 shadow-panel sm:p-6">
           <h2 className="text-[18px] font-semibold text-ink">Your place in the group</h2>
@@ -233,6 +245,7 @@ export function GroupBuyInvite({ token }) {
         </section>
       ) : null}
 
+      {/* Section: Group outcome messages | left, locked, complete, expired, below minimum */}
       {currentMember && !currentMember.active ? (
         <p className="rounded-xl border border-line bg-white p-4 text-[14px] text-ink-2">You left this group. Your sample member record is inactive.</p>
       ) : null}
@@ -252,6 +265,7 @@ export function GroupBuyInvite({ token }) {
         <p className="rounded-xl border border-warn-line bg-warn-bg p-4 text-[14px] text-warn">The group is below its minimum. The discount has been removed and active members pay the base sample price.</p>
       ) : null}
 
+      {/* Section: People in this group */}
       <section className="rounded-2xl border border-line bg-white p-5 shadow-panel sm:p-6">
         <h2 className="text-[18px] font-semibold text-ink">People in this group</h2>
         <ul className="mt-3 divide-y divide-line">

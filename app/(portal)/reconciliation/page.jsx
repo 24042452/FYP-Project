@@ -1,3 +1,4 @@
+// Feature: Check-up | the Check-up page (reconciliation) with the How to fix this guide
 import Link from 'next/link'
 import { requirePage } from '@/lib/data/merchant'
 import { getLatestRunForMonth } from '@/lib/data/recon'
@@ -25,6 +26,7 @@ const linkBtn =
 /** @param {string} ym */
 const monthLabel = (ym) => `${monthName(ym)} ${ym.slice(0, 4)}`
 
+// Section: Mark as sorted form | with an optional note
 /** @param {{e: import('@/lib/data/recon').StoredException, month: string}} props */
 function SortedForm({ e, month }) {
   return (
@@ -56,6 +58,7 @@ function SortedForm({ e, month }) {
   )
 }
 
+// Section: Problem card | one problem with We expected / Arrived in your bank / Difference and How to fix this
 /** @param {{e: import('@/lib/data/recon').StoredException, month: string, mid: string | null, readOnly?: boolean}} props */
 function ExceptionCard({ e, month, mid, readOnly = false }) {
   const guide = buildGuide(e, { mid, month, readOnly })
@@ -68,6 +71,7 @@ function ExceptionCard({ e, month, mid, readOnly = false }) {
   return (
     <li className="border-t border-line px-4 py-4 first:border-t-0 sm:px-5">
       <p className="text-[16px] font-semibold">{e.message}</p>
+      {/* Section: We expected, Arrived in your bank, Difference */}
       {both ? (
         <dl className="mt-3 grid grid-cols-1 gap-0 border-y border-line sm:grid-cols-3">
           <div className="flex items-baseline justify-between gap-2 py-2 sm:flex-col sm:pr-3">
@@ -84,6 +88,7 @@ function ExceptionCard({ e, month, mid, readOnly = false }) {
           </div>
         </dl>
       ) : null}
+      {/* Section: How to fix this */}
       {guide ? <FixGuide guide={guide} /> : null}
       <div className="flex flex-wrap items-center gap-x-4">
         {readOnly ? null : <SortedForm e={e} month={month} />}
@@ -108,6 +113,7 @@ export default async function ReconciliationPage({ searchParams }) {
   const today = sgtDate(new Date().toISOString())
   const current = today.slice(0, 7)
   const lastComplete = addMonths(monthStart(today), -1).slice(0, 7)
+  // Section: Pick the month | from the address, else last full month
   const asked = Array.isArray(sp?.month) ? sp.month[0] : sp?.month
   const month = typeof asked === 'string' && MONTH_RE.test(asked) && asked >= FIRST_MONTH && asked <= current ? asked : lastComplete
 
@@ -115,11 +121,13 @@ export default async function ReconciliationPage({ searchParams }) {
   const months = []
   for (let m = current; m >= FIRST_MONTH; m = addMonths(`${m}-01`, -1).slice(0, 7)) months.push(m)
 
+  // Section: Load the latest check-up for the month
   const run = await getLatestRunForMonth(merchant.id, month)
   const view = run ? buildRunView(run) : null
 
   return (
     <div className="flex flex-col gap-5 sm:gap-6">
+      {/* Section: Check-up heading */}
       <div>
         <h1 className="text-[28px] leading-tight font-bold">Check-up</h1>
         <p className="mt-1 text-[14px] text-ink-3">Reconciliation · we compare your payments, your bank deposits and your NETS bill</p>
@@ -132,6 +140,7 @@ export default async function ReconciliationPage({ searchParams }) {
         </p>
       ) : null}
 
+      {/* Section: Choose a month and Run check-up */}
       <section aria-label="Choose a month" className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <form method="get" className="flex flex-wrap items-end gap-2">
           <div className="flex flex-col gap-1">
@@ -153,6 +162,7 @@ export default async function ReconciliationPage({ searchParams }) {
         )}
       </section>
 
+      {/* Section: Check-up result | or no check-up yet */}
       {!view || !run ? (
         <Panel title={monthLabel(month)}>
           <EmptyState>
@@ -169,6 +179,7 @@ export default async function ReconciliationPage({ searchParams }) {
         </Panel>
       ) : (
         <>
+          {/* Section: Result summary | match percent, Download Excel and Download PDF */}
           <section aria-label="Result" className="rounded-[12px] border border-line bg-white p-4 shadow-panel sm:p-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
@@ -187,6 +198,7 @@ export default async function ReconciliationPage({ searchParams }) {
             </div>
           </section>
 
+          {/* Section: Open problems by kind */}
           {view.groups.map((g) => (
             <Panel key={g.type} title={`${g.title} (${g.items.length})`} tech={g.tech}>
               <ul className="-mx-4 m-0 -mb-4 list-none p-0 sm:-mx-5 sm:-mb-5">
@@ -197,6 +209,7 @@ export default async function ReconciliationPage({ searchParams }) {
             </Panel>
           ))}
 
+          {/* Section: Sorted */}
           {view.resolved.length > 0 ? (
             <Panel title={`Sorted (${view.resolved.length})`} tech="Resolved">
               <ul className="m-0 list-none p-0">
@@ -213,6 +226,7 @@ export default async function ReconciliationPage({ searchParams }) {
             </Panel>
           ) : null}
 
+          {/* Section: Failed payments */}
           {view.failed ? (
             <Panel title="Failed payments" tech="Not a bank problem">
               <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
@@ -222,6 +236,7 @@ export default async function ReconciliationPage({ searchParams }) {
             </Panel>
           ) : null}
 
+          {/* Section: All clear */}
           {view.openCount === 0 && view.groups.length === 0 ? (
             <Panel title="All clear">
               <EmptyState>Everything for {monthLabel(month)} matches or has been sorted.</EmptyState>

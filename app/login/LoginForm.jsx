@@ -1,3 +1,4 @@
+// Feature: Login | email and password form plus the one-click demo login buttons
 'use client'
 
 import { useActionState, useState, useTransition } from 'react'
@@ -7,6 +8,7 @@ import { signIn, signInAsDemo } from './actions'
 const inputClass =
   'min-h-12 w-full rounded-lg border border-line-strong bg-white px-3.5 text-base text-ink outline-none focus:border-nets-blue focus:ring-3 focus:ring-nets-blue-soft'
 
+// Section: Sample businesses | the Try as ... buttons
 const DEMOS = [
   { profile: 'hawker', title: 'Try as Ah Hock Chicken Rice', sub: 'Hawker stall · 1 outlet · Owner', Icon: Store },
   { profile: 'retail', title: 'Try as Tan & Sons Retail', sub: '3 outlets incl. online shop · Owner', Icon: Building2 },
@@ -27,6 +29,7 @@ export function LoginForm({ demoMode }) {
   const busy = pending || demoPending
   const error = state?.error || demoError
 
+  // Section: One-click demo login
   /** @param {string} profile */
   function tryDemo(profile) {
     setDemoError('')
@@ -38,12 +41,14 @@ export function LoginForm({ demoMode }) {
 
   return (
     <div className="flex w-full max-w-[420px] flex-col gap-5">
+      {/* Section: Log in form | email and password */}
       <form action={formAction} className="flex flex-col gap-5">
         <div>
           <h2 className="text-[26px] font-bold">Log in</h2>
           <p className="mt-1 text-ink-2">Use the email your business registered with NETS.</p>
         </div>
 
+        {/* Section: Login error message */}
         {error && (
           <p role="alert" className="rounded-lg bg-bad-bg px-3.5 py-3 text-[15px] font-medium text-bad">
             {error}
@@ -73,6 +78,7 @@ export function LoginForm({ demoMode }) {
         </button>
       </form>
 
+      {/* Section: Just looking? Try a sample business | shown only in demo mode */}
       {demoMode && (
         <>
           <div className="flex items-center gap-3 text-sm text-ink-3 before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
@@ -96,6 +102,7 @@ export function LoginForm({ demoMode }) {
               </button>
             ))}
           </div>
+          {/* Section: A franchise, three levels of access */}
           <div className="flex flex-col gap-2" data-testid="franchise-demos">
             <p className="text-[14px] font-semibold text-ink-2">A franchise, three levels of access</p>
             {FRANCHISE_DEMOS.map(({ profile, title, sub, Icon }) => (

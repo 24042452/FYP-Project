@@ -1,3 +1,4 @@
+// Feature: Refunds & disputes | the Refunds & disputes page
 import { requirePage } from '@/lib/data/merchant'
 import { getSelectedOutlet } from '@/lib/outlets/server'
 import { listDisputes } from '@/lib/data/disputes'
@@ -22,12 +23,14 @@ export default async function DisputesPage({ searchParams }) {
   const outletId = selected?.id ?? merchant.outletId ?? null
   const today = sgtDate(new Date().toISOString())
 
+  // Section: Load disputes and refunds | for the outlet picked in the Showing menu
   const [disputes, refunds] = await Promise.all([
     listDisputes(merchant.id, { outletId }),
     listRefunds(merchant.id, { ...refundsRange(today), outletId }),
   ])
   const m = buildDisputesPage({ disputes, refunds, today })
 
+  // Section: Payment side panel data | only a payment shown on this page can open
   // ?payment= opens that payment in the side panel. Only a payment of a dispute or refund on this page can open,
   // so the address can never show another outlet's (or merchant's) payment.
   const sp = await searchParams
@@ -40,6 +43,7 @@ export default async function DisputesPage({ searchParams }) {
 
   return (
     <div className="flex flex-col gap-5">
+      {/* Section: Refunds & disputes heading and answer | one sentence on what needs an answer */}
       <div>
         <h1 className="text-[28px] leading-tight font-bold">Refunds &amp; disputes</h1>
         <p className="mt-1 text-[14px] text-ink-3">
@@ -70,6 +74,7 @@ export default async function DisputesPage({ searchParams }) {
         ) : null}
       </div>
 
+      {/* Section: Summary tiles */}
       <section
         aria-label="Summary"
         className="grid grid-cols-1 divide-y divide-line rounded-[12px] border border-line bg-white shadow-panel sm:grid-cols-3 sm:divide-x sm:divide-y-0"
@@ -79,10 +84,13 @@ export default async function DisputesPage({ searchParams }) {
         ))}
       </section>
 
+      {/* Section: Disputes | accept or decline each open dispute */}
       <DisputesPanel cases={m.cases} closed={m.closed} canRespond={answers} />
 
+      {/* Section: Refunds table */}
       <RefundsTable rows={m.refunds} />
 
+      {/* Section: Payment side panel */}
       {payment ? (
         <TxnDrawer
           detail={toDetailView(payment)}

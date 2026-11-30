@@ -1,3 +1,4 @@
+// Feature: Outlet menu | note on pages that always show the whole business
 import { getCurrentMerchant } from '@/lib/data/merchant'
 import { getSelectedOutlet } from '@/lib/outlets/server'
 

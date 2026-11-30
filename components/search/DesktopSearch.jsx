@@ -1,3 +1,4 @@
+// Feature: Search | search box with live suggestions (tablet and desktop)
 'use client'
 
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
@@ -22,6 +23,7 @@ export function DesktopSearch({ outletId, showOutlet = true }) {
   const [open, setOpen] = useState(false)
   const [highlight, setHighlight] = useState(-1)
 
+  // Section: Keep the box in step with the search on Sales & payments
   // On Sales & payments the box shows the current search (and empties when the chip is cleared).
   const sp = useSearchParams()
   const urlQ = pathname === '/transactions' ? (sp.get('q') ?? '') : null
@@ -42,6 +44,7 @@ export function DesktopSearch({ outletId, showOutlet = true }) {
     setHighlight(-1)
   }, [])
 
+  // Section: Close the suggestions | on page change or click outside
   // Close when the page changes, and when clicking anywhere else.
   useEffect(() => {
     close()
@@ -55,6 +58,7 @@ export function DesktopSearch({ outletId, showOutlet = true }) {
     return () => document.removeEventListener('mousedown', onDown)
   }, [close])
 
+  // Section: Keyboard shortcut | Ctrl/Cmd+K or / jumps to the search box
   // Ctrl/Cmd+K, or "/" when not typing somewhere else, jumps to the box.
   useEffect(() => {
     /** @param {KeyboardEvent} e */
@@ -81,6 +85,7 @@ export function DesktopSearch({ outletId, showOutlet = true }) {
     router.push(href)
   }
 
+  // Section: Arrow keys, Enter and Escape in the search box
   /** @param {import('react').KeyboardEvent<HTMLInputElement>} e */
   function onKeyDown(e) {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -110,6 +115,7 @@ export function DesktopSearch({ outletId, showOutlet = true }) {
 
   return (
     <div ref={box} className="relative hidden max-w-[460px] min-w-0 flex-1 md:block">
+      {/* Section: Search payments box */}
       <form
         role="search"
         action="/transactions"
@@ -157,6 +163,7 @@ export function DesktopSearch({ outletId, showOutlet = true }) {
         {shouldSearch(text) ? liveMessage(state, rows.length, text) : ''}
       </div>
 
+      {/* Section: Live suggestions panel */}
       {panelOpen ? (
         <div className="absolute top-full left-0 z-30 mt-2 w-full min-w-[min(420px,calc(100vw-2rem))] overflow-hidden rounded-[12px] border border-line bg-white shadow-panel">
           <SearchResults

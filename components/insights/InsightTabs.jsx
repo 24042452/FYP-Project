@@ -1,3 +1,4 @@
+// Feature: Insights | the four tabs: Overview, Sales patterns, Payments, Outlets
 import Link from 'next/link'
 import { insightsHref } from '@/lib/insights/links'
 

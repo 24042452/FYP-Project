@@ -1,3 +1,4 @@
+// Feature: Sales & payments | filters for the payment list (dates, type, status)
 import Link from 'next/link'
 import { CHANNELS, CHANNEL_LABELS } from '@/lib/channels'
 import { addDays, monthStart } from '@/lib/dates'
@@ -18,6 +19,7 @@ const field =
  * @param {{params: import('@/lib/transactions/params').TxnParams, today: string, focusSearch?: boolean}} props
  */
 export function TxnFilters({ params: p, today, focusSearch = false }) {
+  // Section: Date presets | Today, Last 7 days, This month
   const presets = [
     { label: 'Today', from: today, to: today },
     // While searching, no dates means 12 months, so this preset names its dates.
@@ -38,6 +40,7 @@ export function TxnFilters({ params: p, today, focusSearch = false }) {
 
   return (
     <div className="flex flex-col gap-3 border-b border-line p-4 sm:p-5">
+      {/* Section: Find a payment, From, To, How paid and Apply */}
       <form action="/transactions" method="get" className="flex flex-wrap items-end gap-3">
         {p.explicit.status ? <input type="hidden" name="status" value={p.explicit.status} /> : null}
         <label className="flex min-w-[200px] flex-1 flex-col gap-1 text-[13px] font-semibold text-ink-2">
@@ -80,6 +83,7 @@ export function TxnFilters({ params: p, today, focusSearch = false }) {
       </form>
 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        {/* Section: Result filter (All, Went through, Failed, Refunded) */}
         <nav aria-label="Result" className="inline-flex max-w-full flex-wrap rounded-lg border border-line-strong bg-white p-0.5">
           {RESULTS.map((r) => {
             const active = (p.explicit.status ?? null) === r.value
@@ -97,6 +101,7 @@ export function TxnFilters({ params: p, today, focusSearch = false }) {
             )
           })}
         </nav>
+        {/* Section: Date preset links */}
         <nav aria-label="Dates" className="flex flex-wrap items-center gap-1">
           {presets.map((d) => (
             <Link
@@ -111,6 +116,7 @@ export function TxnFilters({ params: p, today, focusSearch = false }) {
             </Link>
           ))}
         </nav>
+        {/* Section: Clear filters */}
         {Object.keys(p.explicit).length > 0 ? (
           <Link href="/transactions" className="inline-flex min-h-11 items-center text-[14px] font-semibold">
             Clear filters

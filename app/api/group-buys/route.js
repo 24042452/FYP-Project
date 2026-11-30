@@ -1,3 +1,4 @@
+// Feature: Group Buys | API to list and create the merchant's group deals
 import { getGroupBuyMerchant, groupBuyJson } from '@/lib/group-buys/http'
 import { createGroupBuy, listGroupBuys } from '@/lib/data/groupBuys'
 

@@ -1,3 +1,4 @@
+// Feature: Insights | side-by-side bars for Day / Week / Month comparison (Recharts)
 'use client'
 
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
@@ -7,6 +8,7 @@ export const THIS_COLOUR = '#0B4DB8'
 export const BEFORE_COLOUR = '#CBD5E1'
 const TICK = { fontSize: 12, fill: '#46536A' }
 
+// Section: Dollar scale labels | $800, $1.5k, $12k
 /** "$800", "$1.5k", "$12k" for the scale. @param {number} dollars */
 export function shortDollars(dollars) {
   if (dollars >= 10000) return `$${Math.round(dollars / 1000)}k`
@@ -14,6 +16,7 @@ export function shortDollars(dollars) {
   return `$${Math.round(dollars)}`
 }
 
+// Section: Legend | colour swatch and name for each series
 /** Legend: a colour swatch and its name for each series. @param {{items: {label: string, colour: string}[], testId?: string}} props */
 export function Legend({ items, testId }) {
   return (
@@ -28,6 +31,7 @@ export function Legend({ items, testId }) {
   )
 }
 
+// Section: Compare bars chart | this period (blue) next to before (grey)
 /**
  * Two bars per label: "this" (blue) next to "before" (grey). Labels under each pair, a dollar scale up the side,
  * the exact figures on hover or tap, and the same figures as a list for screen readers. Periods still to come show
@@ -43,7 +47,9 @@ export function CompareBars({ bars, labels, ariaLabel, testId, height = 220 }) {
   const data = bars.map((b) => ({ ...b, thisDollars: b.future ? null : b.thisCents / 100, beforeDollars: b.beforeCents / 100 }))
   return (
     <div data-testid={testId}>
+      {/* Section: This vs before legend */}
       <Legend testId="compare-legend" items={[{ label: labels.this, colour: THIS_COLOUR }, { label: labels.before, colour: BEFORE_COLOUR }]} />
+      {/* Section: Side-by-side bars */}
       <div style={{ height }} className="mt-2 w-full" aria-hidden="true">
         <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 320, height }}>
           <BarChart data={data} margin={{ top: 8, right: 4, left: 0, bottom: 0 }} barCategoryGap={many ? '12%' : '22%'} barGap={2} accessibilityLayer={false}>
@@ -63,6 +69,7 @@ export function CompareBars({ bars, labels, ariaLabel, testId, height = 220 }) {
           </BarChart>
         </ResponsiveContainer>
       </div>
+      {/* Section: Screen reader list */}
       <ul className="sr-only" aria-label={ariaLabel}>
         {bars.map((b) => (
           <li key={b.key}>{b.tip}</li>

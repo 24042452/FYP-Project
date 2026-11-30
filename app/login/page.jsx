@@ -1,3 +1,4 @@
+// Feature: Login | the login page (sends you to the portal if you are already logged in)
 import { redirect } from 'next/navigation'
 import { getSessionUser } from '@/lib/auth/session'
 import { LoginForm } from './LoginForm'

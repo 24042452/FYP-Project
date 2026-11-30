@@ -1,3 +1,4 @@
+// Feature: Bills | downloads one bill (invoice) as a PDF
 import { requirePage } from '@/lib/data/merchant'
 import { getInvoiceWithLines } from '@/lib/data/invoices'
 import { renderInvoicePdf } from '@/lib/export/pdf'

@@ -1,3 +1,4 @@
+// Feature: Promotions | a promotion that is running now, with a Stop button
 'use client'
 
 import { useActionState, useEffect, useRef, useState } from 'react'
@@ -48,6 +49,7 @@ function WeekBar({ value, label, className = '' }) {
  */
 export function RunningCard({ r, className = '', onStopped }) {
   const [confirming, setConfirming] = useState(false)
+  // Section: Stop the promotion | runs the stop action and passes the answer up
   // The answer is passed up from inside the action: once a promotion is stopped, the refreshed page no longer
   // lists it in Running now, so this card is gone before an effect could report it.
   const [state, formAction, pending] = useActionState(
@@ -79,6 +81,7 @@ export function RunningCard({ r, className = '', onStopped }) {
     >
       {/* Wide screens: name left, pill and Stop right, then the bar with how far in it is. Phones: one column,
           Stop last (full width). */}
+      {/* Section: Name, outlets and start date */}
       <div className="min-w-0 sm:col-start-1 sm:row-start-1">
         <ChannelTag>{r.channel}</ChannelTag>
         <h3 id={`run-${r.id}`} className="mt-0.5 text-[17px] leading-snug font-[650]">
@@ -88,17 +91,20 @@ export function RunningCard({ r, className = '', onStopped }) {
           {r.outlets} · {r.started}
         </p>
       </div>
+      {/* Section: Status pill */}
       <div className="self-start sm:col-start-2 sm:row-start-1 sm:mt-2.5">
         <Pill tone={r.pill.tone}>
           <PillIcon className="mr-1.5 -ml-0.5 size-3.5 flex-none stroke-[2.4]" aria-hidden="true" />
           {r.pill.text}
         </Pill>
       </div>
+      {/* Section: 4-week bar | how far into the 4 weeks it is */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:col-span-3 sm:row-start-2">
         <WeekBar value={r.progress} label={r.progressText.split(' · ')[0]} className="basis-full sm:min-w-24 sm:flex-1 sm:basis-auto" />
         <span className="text-[13px] text-ink-3">{r.progressText}</span>
         {!confirming && !r.canStop && r.stopNote ? <span className="text-[13px] text-ink-3">{r.stopNote}</span> : null}
       </div>
+      {/* Section: Stop button */}
       {!confirming && r.canStop ? (
         <button
           ref={stopRef}
@@ -110,6 +116,7 @@ export function RunningCard({ r, className = '', onStopped }) {
           Stop
         </button>
       ) : null}
+      {/* Section: Stop this promotion? | asks in place with Yes, stop and Cancel */}
       {confirming ? (
         <form action={formAction} className="mt-1 flex flex-col gap-3 rounded-lg border border-line bg-page p-3.5 sm:col-span-3 sm:row-start-3 sm:p-4">
           <input type="hidden" name="runId" value={r.id} />

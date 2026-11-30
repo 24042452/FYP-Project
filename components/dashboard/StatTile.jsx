@@ -1,3 +1,4 @@
+// Feature: Home | one figure tile in the summary strip
 'use client'
 
 import Link from 'next/link'

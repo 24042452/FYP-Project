@@ -1,3 +1,4 @@
+// Feature: Insights | Payments tab: how customers pay and the fees
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import { formatSGD } from '@/lib/money'
@@ -8,6 +9,7 @@ import { MixOverTime } from './MixOverTime'
 import { PayMix, colourFor } from './PayMix'
 import { Suggestions } from './Suggestions'
 
+// Section: Payment type bars | label, bar and figure for each payment type
 /**
  * A row of label + bar + figure, for comparing payment types on one measure.
  * @param {{rows: {channel: string, label: string, value: number, text: string}[], testId?: string}} props
@@ -43,10 +45,12 @@ export function PaymentsTab({ model: m, suggestions }) {
   return (
     <div className="flex flex-col gap-5 sm:gap-6">
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
+        {/* Section: How customers pay */}
         <Panel title="How customers pay" tech="Payment mix">
           {m.say ? <p className="m-0 -mt-1 mb-3 text-[15px] text-ink-2">{m.say}</p> : null}
           <PayMix mix={m.mix} />
         </Panel>
+        {/* Section: How customers pay, week by week */}
         <Panel title="How customers pay, week by week" tech="Mix over time">
           <How>each bar is one week&apos;s sales (Monday to Sunday), split by payment type.</How>
           <MixOverTime overTime={m.overTime} />
@@ -54,10 +58,12 @@ export function PaymentsTab({ model: m, suggestions }) {
       </div>
 
       <div className="grid gap-5 lg:grid-cols-2">
+        {/* Section: Average spend by payment type */}
         <Panel title="Average spend by payment type" tech="Per sale">
           <How>what one customer spends on average when paying each way.</How>
           <TypeBars rows={m.avgSpend.map((a) => ({ channel: a.channel, label: a.label, value: a.cents, text: formatSGD(a.cents) }))} />
         </Panel>
+        {/* Section: Failed payments */}
         <Panel title="Failed payments" tech="Declined or timed out">
           <p className="m-0 -mt-1 mb-3 text-[15px] text-ink-2">
             <b className="text-ink">{failedPct}%</b> of payments failed ({m.failed.count.toLocaleString('en-SG')} in this period).
@@ -65,6 +71,7 @@ export function PaymentsTab({ model: m, suggestions }) {
           <TypeBars rows={m.failed.byChannel.map((c) => ({ channel: c.channel, label: c.label, value: c.rate, text: `${c.rate}%` }))} />
           {m.failed.reasons.length ? (
             <>
+              {/* Section: Most common reasons */}
               <h3 className="m-0 mt-4 mb-2 text-[14px] font-semibold">Most common reasons</h3>
               <ol className="m-0 flex list-decimal flex-col gap-2 pl-5 text-[14px]">
                 {m.failed.reasons.map((r) => (
@@ -80,11 +87,13 @@ export function PaymentsTab({ model: m, suggestions }) {
             See failed payments <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
         </Panel>
+        {/* Section: NETS fees */}
         <Panel title="NETS fees" tech="By payment type">
           <How>the fees NETS charged on each payment type, and what that is as a share of that type&apos;s sales.</How>
           <TypeBars testId="fee-rows" rows={m.fees.map((f) => ({ channel: f.channel, label: f.label, value: f.cents, text: `${formatSGD(f.cents)} · ${f.pctOfSales}% of sales` }))} />
           <p className="m-0 mt-3 text-[12px] text-ink-3">Sample rates in this prototype; real NETS rates are agreed with NETS.</p>
         </Panel>
+        {/* Section: Refunds */}
         <Panel title="Refunds" tech="Money given back">
           <How>refunds made in this period, compared with the same number of days just before.</How>
           <p className="m-0 text-[28px] leading-[1.15] font-semibold tabular-nums">
@@ -99,6 +108,7 @@ export function PaymentsTab({ model: m, suggestions }) {
         </Panel>
       </div>
 
+      {/* Section: Suggestions */}
       <Suggestions items={suggestions.filter((s) => s.tab === 'payments')} title="Suggestions for your payments" />
     </div>
   )

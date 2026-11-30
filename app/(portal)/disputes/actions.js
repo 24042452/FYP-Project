@@ -1,3 +1,4 @@
+// Feature: Refunds & disputes | server actions to accept or decline a dispute, with evidence files
 'use server'
 
 import { revalidatePath } from 'next/cache'
@@ -16,6 +17,7 @@ import { sgtDate } from '@/lib/dates'
  *   | {ok: false, message?: string, errors?: Record<string, string>, values?: DeclineValues}} ActionResult
  */
 
+// Section: Messages | the plain-English answers shown after Accept or Send my answer to NETS
 const VIEW_ONLY = 'Only the owner can answer disputes.'
 const NOT_FOUND = "We couldn't find that dispute."
 /** @type {Record<string, string>} */
@@ -28,6 +30,7 @@ const FAILED = {
 /** The longest stored file name (dispute_files.file_name is VARCHAR(200)). */
 const MAX_NAME = 200
 
+// Section: Who may answer | only the owner, and only their own (or their outlet's) disputes
 /**
  * The signed-in person and their access, or a refusal when they may not answer disputes. Checked on the
  * server, so a view-only login cannot answer even by sending the form by hand.
@@ -49,6 +52,7 @@ async function findDispute(merchant, disputeId) {
   return rows.find((d) => d.id === disputeId)
 }
 
+// Section: Reading the form | the dispute, what was typed and the picked evidence files
 /** @param {FormData} formData */
 const disputeIdOf = (formData) => String(formData.get('disputeId') ?? '')
 
@@ -91,6 +95,7 @@ export async function acceptDispute(_prev, formData) {
   const dispute = await findDispute(merchant, disputeId)
   if (!dispute) return { ok: false, message: NOT_FOUND }
 
+  // Section: Accept the dispute | the money goes back to the customer
   const res = await answerDispute(merchant.id, disputeId, { action: 'accept', userId, outletId: merchant.outletId, today: today() })
   if (!res.ok) return { ok: false, message: FAILED[res.reason] ?? NOT_FOUND }
   revalidatePath('/disputes')
@@ -113,6 +118,7 @@ export async function declineDispute(_prev, formData) {
   const dispute = await findDispute(merchant, disputeId)
   if (!dispute) return { ok: false, message: NOT_FOUND, values }
 
+  // Section: Decline form check | reason, kinds of proof and note
   // The form's fields, then the reason must be one offered for THIS dispute's reason.
   const parsed = parseDecline(formData)
   /** @type {Record<string, string>} */
@@ -120,6 +126,7 @@ export async function declineDispute(_prev, formData) {
   const offered = declineReasons(dispute.reason).map((r) => r.value)
   if (!errors.declineReason && !offered.includes(values.declineReason)) errors.declineReason = 'Choose why you disagree.'
 
+  // Section: Evidence files check | up to 3 photos or PDFs
   // The files: count and sizes first (no bytes read), then the real type from the first bytes.
   const picked = pickedFiles(formData)
   const heads = await Promise.all(picked.map(async (f) => new Uint8Array(await f.slice(0, 8).arrayBuffer())))
@@ -134,6 +141,7 @@ export async function declineDispute(_prev, formData) {
     }
   }
 
+  // Section: Send my answer to NETS | saves the decline and the evidence files
   const files = await Promise.all(
     picked.map(async (f, i) => ({
       name: (f.name || 'evidence').slice(0, MAX_NAME),

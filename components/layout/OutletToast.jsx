@@ -1,3 +1,4 @@
+// Feature: Outlet menu | the Now showing pop-up after the outlet changes
 'use client'
 
 import { useEffect, useState } from 'react'
@@ -15,6 +16,7 @@ export function OutletToast() {
   const [mounted, setMounted] = useState(false)
   const [message, setMessage] = useState('')
 
+  // Section: Listen for an outlet switch | show the message for about 2 seconds
   useEffect(() => {
     setMounted(true)
     let timer = 0
@@ -30,6 +32,7 @@ export function OutletToast() {
     }
   }, [])
 
+  // Section: Now showing pop-up | drawn on the page body so menus cannot clip it
   if (!mounted) return null
   return createPortal(
     <div className="pointer-events-none fixed inset-x-0 bottom-20 z-[100] flex justify-center px-4 md:bottom-6">

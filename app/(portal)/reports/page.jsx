@@ -1,3 +1,4 @@
+// Feature: Reports & downloads | the Reports page: monthly Excel, check-up and Insights reports
 import Link from 'next/link'
 import { requirePage } from '@/lib/data/merchant'
 import { listLatestRunIds } from '@/lib/data/recon'
@@ -16,6 +17,7 @@ export default async function ReportsPage() {
   const merchant = await requirePage('/reports')
   const today = sgtDate(new Date().toISOString())
   const lastComplete = addMonths(monthStart(today), -1).slice(0, 7)
+  // Section: Months to list | last full month back to the first, with each month's latest check-up
   const runs = new Map((await listLatestRunIds(merchant.id)).map((r) => [r.period.slice(0, 7), r.id]))
 
   /** @type {string[]} */
@@ -30,6 +32,7 @@ export default async function ReportsPage() {
       </div>
       <MerchantWideNote />
 
+      {/* Section: Monthly downloads | Payments, Insights report and Check-up files per month */}
       <Panel title="Monthly downloads">
         <ul className="m-0 list-none p-0">
           {months.map((m) => {

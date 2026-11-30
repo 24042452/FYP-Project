@@ -1,3 +1,4 @@
+// Feature: Refunds & disputes | list of finished disputes and how they ended
 'use client'
 
 import { useState } from 'react'
@@ -18,6 +19,7 @@ export function ClosedList({ items }) {
   return (
     <div className="border-t border-line px-4 pt-1 pb-4 sm:px-5">
       <h3 className="sr-only">Closed disputes</h3>
+      {/* Section: Closed disputes */}
       <ul aria-label="Closed disputes" className="m-0 list-none p-0">
         {shown.map((d) => (
           <li
@@ -30,6 +32,7 @@ export function ClosedList({ items }) {
               <span className="block text-[13px] text-ink-3">{d.closedSub}</span>
               {d.files.length > 0 ? <FileLinks files={d.files} label={d.filesSent ?? ''} className="mt-1 text-[13px]" /> : null}
             </div>
+            {/* Section: How it ended (pill) */}
             <span className="flex-none">
               <Pill tone={d.pill.tone}>
                 <PillIcon icon={d.pill.icon} />
@@ -39,6 +42,7 @@ export function ClosedList({ items }) {
           </li>
         ))}
       </ul>
+      {/* Section: Show all button */}
       {items.length > SHOWN ? (
         <button
           type="button"

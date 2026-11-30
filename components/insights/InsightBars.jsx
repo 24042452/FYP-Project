@@ -1,3 +1,4 @@
+// Feature: Insights | single bar chart with a dollar scale (Recharts)
 'use client'
 
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
@@ -26,12 +27,14 @@ export function InsightBars({ bars, ariaLabel, height = 200, testId }) {
       <div aria-hidden="true" style={{ height }} className="w-full">
         <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 320, height }}>
           <BarChart data={data} margin={{ top: 22, right: 2, left: 0, bottom: 0 }} barCategoryGap={many ? 2 : '18%'}>
+            {/* Section: Striped pattern for a part-finished period */}
             <defs>
               <pattern id={patternId} width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
                 <rect width="7" height="7" fill="#FFFFFF" />
                 <rect width="4" height="7" fill={LIGHT} />
               </pattern>
             </defs>
+            {/* Section: Dollar scale and labels */}
             <CartesianGrid vertical={false} stroke="#EEF2F7" />
             <YAxis tick={{ fontSize: 12, fill: '#46536A' }} tickLine={false} axisLine={false} width={44} tickFormatter={shortDollars} />
             <XAxis
@@ -42,6 +45,7 @@ export function InsightBars({ bars, ariaLabel, height = 200, testId }) {
               minTickGap={2}
               tick={{ fontSize: 12, fill: '#46536A' }}
             />
+            {/* Section: Hover sentence */}
             <Tooltip
               cursor={{ fill: '#F5F7FA' }}
               content={({ active, payload }) =>
@@ -50,6 +54,7 @@ export function InsightBars({ bars, ariaLabel, height = 200, testId }) {
                 ) : null
               }
             />
+            {/* Section: Bars (highlighted, part-finished, estimate) */}
             <Bar dataKey="dollars" radius={[4, 4, 0, 0]} maxBarSize={48} isAnimationActive={!reduced} animationDuration={600} animationEasing="ease-out">
               {data.map((d) => (
                 <Cell
@@ -60,6 +65,7 @@ export function InsightBars({ bars, ariaLabel, height = 200, testId }) {
                   strokeWidth={d.estimate ? 1.5 : 1}
                 />
               ))}
+              {/* Section: Figures above the bars */}
               <LabelList
                 dataKey="top"
                 content={({ x, y, width, value, index }) =>
@@ -81,6 +87,7 @@ export function InsightBars({ bars, ariaLabel, height = 200, testId }) {
           </BarChart>
         </ResponsiveContainer>
       </div>
+      {/* Section: Screen reader list */}
       <ul className="sr-only" aria-label={ariaLabel}>
         {bars.map((b) => (
           <li key={b.key}>{b.value}</li>

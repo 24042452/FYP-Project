@@ -1,3 +1,4 @@
+// Feature: Reports & downloads | Excel and PDF downloads (check-up, payments, Insights)
 import { getCurrentMerchant } from '@/lib/data/merchant'
 import { canOpen } from '@/lib/access/rules'
 import { listTransactionsForExport } from '@/lib/data/transactions'
@@ -24,6 +25,7 @@ export const runtime = 'nodejs'
 const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 const MAX_DAYS = 93
 
+// Section: File and error answers
 const noStore = { 'Cache-Control': 'private, no-store' }
 const fail = (/** @type {number} */ status, /** @type {string} */ text) => new Response(text, { status, headers: noStore })
 
@@ -45,6 +47,7 @@ export async function GET(request, { params }) {
   const format = sp.get('format') ?? 'xlsx'
   const today = sgtDate(new Date().toISOString())
 
+  // Section: Check-up download | Excel or PDF of one check-up
   if (kind === 'recon') {
     if (!canOpen(merchant, '/reconciliation')) return fail(403, 'Not available for your login')
     if (format !== 'xlsx' && format !== 'pdf') return fail(400, 'Unknown format')
@@ -55,6 +58,7 @@ export async function GET(request, { params }) {
     return file(await buildReconWorkbook(run), XLSX, `${name}.xlsx`)
   }
 
+  // Section: Payments download | Excel, at most 93 days
   if (kind === 'transactions') {
     if (format !== 'xlsx') return fail(400, 'Unknown format')
     const from = sp.get('from')
@@ -65,6 +69,7 @@ export async function GET(request, { params }) {
     return file(await buildTransactionsWorkbook(rows), XLSX, `payments-${from}-to-${to}.xlsx`)
   }
 
+  // Section: Refunds download | Excel
   if (kind === 'refunds') {
     if (!canOpen(merchant, '/disputes')) return fail(403, 'Not available for your login')
     if (format !== 'xlsx') return fail(400, 'Unknown format')
@@ -72,11 +77,13 @@ export async function GET(request, { params }) {
     return file(await buildRefundsWorkbook(rows), XLSX, `refunds-${today}.xlsx`)
   }
 
+  // Section: Insights download | Download (one tab) and Full report, Excel or PDF
   if (kind === 'insights') {
     // The same data and rules as the Insights page (lib/insights/load.js): the merchant and outlet come from the
     // session and the outlet menu, never from the address.
     if (merchant.tier === 'hq' && !merchant.chosen) redirect('/group')
     if (format !== 'xlsx' && format !== 'pdf') return fail(400, 'Unknown format')
+    // Section: Insights report for a month | from the Reports page
     // ?month=YYYY-MM: the full report for a finished calendar month, from the Reports page (whole business).
     const month = sp.get('month')
     if (month !== null) {
@@ -91,6 +98,7 @@ export async function GET(request, { params }) {
       if (format === 'pdf') return file(await renderInsightsPdf(loaded, { tabs, header, full: true }), 'application/pdf', `${name}.pdf`)
       return file(await buildInsightsWorkbook(loaded, { tabs, header }), XLSX, `${name}.xlsx`)
     }
+    // Section: Insights download from the Insights page | follows the tab, period, range, outlet and week on screen
     const scope = sp.get('scope') === 'full' ? 'full' : 'tab'
     const tab = parseTab(sp.get('tab'))
     const period = parsePeriod(sp.get('period'))

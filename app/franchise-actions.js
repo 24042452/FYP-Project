@@ -1,3 +1,4 @@
+// Feature: Access & roles | head office picks which franchisee to look at (Franchisee menu)
 'use server'
 
 import { cookies } from 'next/headers'

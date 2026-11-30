@@ -1,3 +1,4 @@
+// Feature: NETS Assistant | the chat box: questions, answers and suggested questions
 'use client'
 
 import Link from 'next/link'
@@ -8,6 +9,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
  * @typedef {{role: 'user' | 'assistant', content: string, source?: {title: string, href: string}, pending?: boolean, signedOut?: boolean}} ChatMessage
  */
 
+// Section: Suggested questions
 const CHIPS = [
   'How much did I take last week?',
   'Which day is my busiest?',
@@ -42,6 +44,7 @@ export function Chat({ mode, initialQuestion }) {
   const sentInitial = useRef(false)
   const started = messages.length > 0
 
+  // Section: Send a question | posts to /api/assistant and shows the answer
   const send = useCallback(async (/** @type {string} */ text) => {
     const q = text.trim().slice(0, 1000)
     if (!q || busy) return
@@ -98,6 +101,7 @@ export function Chat({ mode, initialQuestion }) {
     }
   }, [busy])
 
+  // Section: Question from the address (?q=) and scrolling
   // ?q= prefills and sends once; the ref stops React's dev double-run from sending twice, and
   // router.replace drops ?q= so a reload does not ask the question again.
   useEffect(() => {
@@ -119,6 +123,7 @@ export function Chat({ mode, initialQuestion }) {
 
   return (
     <div className="mx-auto flex w-full max-w-[860px] flex-col gap-4 sm:gap-5">
+      {/* Section: Ask NETS Assistant heading */}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h1 className="text-[28px] leading-tight font-bold">Ask NETS Assistant</h1>
@@ -137,6 +142,7 @@ export function Chat({ mode, initialQuestion }) {
         ) : null}
       </div>
 
+      {/* Section: Quick answers mode info box */}
       <div className={`${infoClass} items-start gap-3 rounded-[12px] border border-line bg-white p-4 text-[15px] text-ink-2`}>
         <span aria-hidden="true" className="mt-0.5 text-nets-blue">ⓘ</span>
         <p>
@@ -148,6 +154,7 @@ export function Chat({ mode, initialQuestion }) {
         </p>
       </div>
 
+      {/* Section: Questions and answers */}
       <div className="flex flex-col gap-4" aria-live="polite">
         {messages.map((m, i) =>
           m.role === 'user' ? (
@@ -186,7 +193,9 @@ export function Chat({ mode, initialQuestion }) {
         )}
       </div>
 
+      {/* Section: Question box */}
       <div className="sticky bottom-[62px] -mx-1 flex flex-col gap-2 bg-gradient-to-t from-page from-[calc(100%-16px)] to-transparent px-1 pt-4 pb-3 sm:pt-8 md:bottom-0">
+        {/* Section: Suggested question chips */}
         <div
           className={`flex gap-2 ${started ? 'flex-nowrap overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible' : 'flex-wrap'}`}
           role="group"
@@ -204,6 +213,7 @@ export function Chat({ mode, initialQuestion }) {
             </button>
           ))}
         </div>
+        {/* Section: Ask a question form (Send) */}
         <form
           onSubmit={(e) => {
             e.preventDefault()

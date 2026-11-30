@@ -1,3 +1,4 @@
+// Feature: Group Buys | public invite page a customer opens from the merchant's link
 import { GroupBuyInvite } from '@/components/group-buys/GroupBuyInvite'
 
 export const metadata = { title: 'Group Buy invite · NETS Merchant Portal', robots: { index: false } }

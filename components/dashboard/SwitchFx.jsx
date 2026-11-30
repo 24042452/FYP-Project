@@ -1,3 +1,4 @@
+// Feature: Outlet menu | short animation when the outlet or period changes
 'use client'
 
 import { useEffect, useRef, useState } from 'react'

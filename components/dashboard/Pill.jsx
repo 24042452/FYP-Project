@@ -1,3 +1,4 @@
+// Feature: Shared | status pill (word plus colour)
 const TONES = {
   ok: 'bg-ok-bg text-ok',
   bad: 'bg-bad-bg text-bad',

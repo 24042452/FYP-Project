@@ -1,3 +1,4 @@
+// Feature: Promotions | server actions to take up or stop a ready-made promotion
 'use server'
 
 import { revalidatePath } from 'next/cache'
@@ -13,6 +14,7 @@ import { sgtDate } from '@/lib/dates'
 
 /** @typedef {{ok: true, message: string} | {ok: false, message: string}} ActionResult */
 
+// Section: Messages | the plain-English answers shown after Start promotion or Yes, stop
 const VIEW_ONLY = 'Only the owner or an outlet manager can do this.'
 const NOT_FOUND = "We couldn't find that promotion."
 const NONE_PICKED = 'Pick at least one outlet.'
@@ -23,6 +25,7 @@ const FINISHED = 'That promotion has already finished.'
 /** Today's date in Singapore, 'YYYY-MM-DD'. */
 const today = () => sgtDate(new Date().toISOString())
 
+// Section: Who may act | only the owner or an outlet manager can start or stop promotions
 /**
  * The signed-in person and their access, or null when they may not start or stop promotions. Checked on the
  * server, so a view-only login cannot act even by sending the form by hand.
@@ -45,6 +48,7 @@ export async function startPromotionAction(_prev, formData) {
   if (!who) return { ok: false, message: VIEW_ONLY }
   const { merchant, userId } = who
 
+  // Section: Start promotion checks | the promotion suits this business and the picked outlets can take it
   const promotion = promotionByKey(String(formData.get('key') ?? ''))
   if (!promotion || !promotion.categories.includes(merchant.category)) return { ok: false, message: NOT_FOUND }
 
@@ -57,6 +61,7 @@ export async function startPromotionAction(_prev, formData) {
     if (!outlet || !outletSuits(promotion.channel, outlet)) return { ok: false, message: BAD_OUTLET }
   }
 
+  // Section: Save the promotion | runs from tomorrow for 4 weeks; an outlet can only have one per payment type
   const day = today()
   const res = await startPromotion(merchant.id, { key: promotion.key, channel: promotion.channel, outletIds, userId, today: day })
   if (!res.ok) {
@@ -81,6 +86,7 @@ export async function stopPromotionAction(_prev, formData) {
   if (!who) return { ok: false, message: VIEW_ONLY }
   const { merchant, userId } = who
 
+  // Section: Stop promotion | ends a running one today or removes one that has not started
   const res = await stopPromotion(merchant.id, String(formData.get('runId') ?? ''), { userId, today: today(), outletId: merchant.outletId })
   if (!res.ok) {
     if (res.reason === 'not_yours') return { ok: false, message: NOT_YOURS }

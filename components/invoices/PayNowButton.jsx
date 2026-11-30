@@ -1,3 +1,4 @@
+// Feature: Bills | Pay now button on a bill: opens a demo box, no real payment
 'use client'
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 

@@ -1,3 +1,4 @@
+// Feature: Login | server action that checks the email and password and starts a session
 'use server'
 
 import { redirect } from 'next/navigation'
@@ -6,6 +7,7 @@ import { MERCHANT_COOKIE } from '@/lib/access/rules'
 import { checkCredentials, checkDemo } from '@/lib/auth/login'
 import { createSession, destroySession, touchLastLogin } from '@/lib/auth/session'
 
+// Section: Log in | checks the email and password
 /**
  * Login form action (use with useActionState).
  * @param {{error?: string} | null} _prev
@@ -21,6 +23,7 @@ export async function signIn(_prev, formData) {
   redirect('/')
 }
 
+// Section: Try a sample business | one-click demo login
 /**
  * One-click demo login. The demo password is read on the server and never sent to the browser.
  * @param {string} profile hawker, retail, kopi_hq, kopi_owner or kopi_outlet
@@ -33,6 +36,7 @@ export async function signInAsDemo(profile) {
   redirect('/')
 }
 
+// Section: Start a session
 /**
  * Start a fresh session. Head office starts on the group overview, so forget the franchisee picked last time.
  * @param {string} userId
@@ -44,6 +48,7 @@ async function startSession(userId) {
   jar.delete(MERCHANT_COOKIE)
 }
 
+// Section: Log out
 /** Log out, then go to the login page. */
 export async function signOut() {
   await destroySession()

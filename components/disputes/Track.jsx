@@ -1,3 +1,4 @@
+// Feature: Refunds & disputes | the 3-step track: customer disputed, your answer, NETS decides
 /**
  * The 3-step track of a dispute: Customer disputed, Your answer, NETS decides. Done steps are blue; the
  * current step has a red ring while it is the merchant's turn and a blue ring while NETS decides.
@@ -18,6 +19,7 @@ export function Track({ steps }) {
             data-state={s.state}
             className="relative flex flex-col gap-0.5 pl-[26px] text-[13px] text-ink-2 sm:pt-[22px] sm:pr-2 sm:pl-0 sm:text-[14px]"
           >
+            {/* Section: Line between steps */}
             {last ? null : (
               <span
                 aria-hidden="true"
@@ -30,6 +32,7 @@ export function Track({ steps }) {
                 />
               </span>
             )}
+            {/* Section: Step dot | red ring for your turn, blue while NETS decides */}
             <span
               aria-hidden="true"
               className={`absolute top-0.5 left-0 size-3.5 rounded-full border-2 transition-[background-color,border-color,box-shadow] sm:top-px ${ease} ${
@@ -42,6 +45,7 @@ export function Track({ steps }) {
                       : 'border-line-strong bg-white'
               }`}
             />
+            {/* Section: Step name and note */}
             <b
               className={`font-semibold transition-colors ${ease} ${
                 s.state === 'now' ? 'text-bad' : s.state === 'wait' ? 'text-info' : 'text-ink'

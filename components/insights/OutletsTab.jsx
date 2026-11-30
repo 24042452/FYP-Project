@@ -1,3 +1,4 @@
+// Feature: Insights | Outlets tab: compare each outlet
 import { formatSGD } from '@/lib/money'
 import { Panel } from '@/components/dashboard/Panel'
 import { Pill } from '@/components/dashboard/Pill'
@@ -9,6 +10,7 @@ import { Suggestions } from './Suggestions'
 
 const COLS = 'sm:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,0.8fr)_minmax(0,0.7fr)_minmax(0,0.8fr)_minmax(0,0.7fr)]'
 
+// Section: Table cell | the figure's name shows on phones only
 /** @param {{label: string, children: React.ReactNode}} props One figure: its name shows on phones only (the header row names it on wider screens). */
 function Cell({ label, children }) {
   return (
@@ -27,11 +29,13 @@ function Cell({ label, children }) {
 export function OutletsTab({ model: m, suggestions }) {
   return (
     <div className="flex flex-col gap-5 sm:gap-6">
+      {/* Section: How each outlet is doing */}
       <Panel title="How each outlet is doing" tech="Outlet comparison">
         {m.say ? <p className="m-0 -mt-1 mb-1 text-[15px] text-ink-2">{m.say}</p> : null}
         <p className="m-0 mb-3 text-[13px] text-ink-3">
           How to read this: each outlet&apos;s sales over the period, compared with the same number of days just before. &quot;Needs a look&quot;: sales down 10% or more, or more than 5% of payments failed.
         </p>
+        {/* Section: Table header row */}
         <div className={`hidden gap-3 border-b border-line pb-2 text-[13px] font-semibold text-ink-3 sm:grid ${COLS}`} aria-hidden="true">
           <span>Outlet</span>
           <span>Sales</span>
@@ -40,6 +44,7 @@ export function OutletsTab({ model: m, suggestions }) {
           <span>Average spend</span>
           <span>Failed</span>
         </div>
+        {/* Section: Outlet rows (Top outlet, Needs a look) */}
         <ul className="m-0 flex list-none flex-col p-0" data-testid="outlet-table">
           {m.rows.map((o, i) => (
             <li
@@ -75,10 +80,12 @@ export function OutletsTab({ model: m, suggestions }) {
       </Panel>
 
       <div className="grid gap-5 lg:grid-cols-2">
+        {/* Section: Sales by week */}
         <Panel title="Sales by week" tech="One line per outlet">
           <p className="m-0 -mt-1 mb-2 text-[13px] text-ink-3">How to read this: each line is one outlet; each point is a week&apos;s sales (weeks start on Monday).</p>
           <OutletLines lines={m.lines} />
         </Panel>
+        {/* Section: How customers pay at each outlet */}
         <Panel title="How customers pay at each outlet" tech="Payment mix">
           <p className="m-0 -mt-1 mb-2 text-[13px] text-ink-3">How to read this: each bar is one outlet&apos;s sales, split by payment type.</p>
           <div className="mb-3">
@@ -104,6 +111,7 @@ export function OutletsTab({ model: m, suggestions }) {
         </Panel>
       </div>
 
+      {/* Section: Suggestions */}
       <Suggestions items={suggestions.filter((s) => s.tab === 'outlets')} title="Suggestions for your outlets" />
     </div>
   )

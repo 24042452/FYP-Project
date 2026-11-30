@@ -1,3 +1,4 @@
+// Feature: Alerts | server action to mark an alert as read
 'use server'
 
 import { revalidatePath } from 'next/cache'

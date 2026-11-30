@@ -1,3 +1,4 @@
+// Feature: Portal layout | "Coming soon" page for menu items that are not built yet
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { allNavItems, comingSoonEntry } from '@/lib/nav'

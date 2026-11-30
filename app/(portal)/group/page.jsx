@@ -1,3 +1,4 @@
+// Feature: Group overview | head office's overview of every franchisee in the group
 import { requirePage } from '@/lib/data/merchant'
 import { getDailySales } from '@/lib/data/sales'
 import { getSettlementSummary } from '@/lib/data/settlements'
@@ -25,6 +26,7 @@ export default async function GroupPage() {
   const today = sgtDate(new Date().toISOString())
   const r = periodRange('week', today)
 
+  // Section: Load each franchisee's figures | this week, last week, today, late payouts and check-up problems
   const franchisees = await Promise.all(
     group.franchisees.map(async (f) => {
       const [curr, prev, todayRows, settle, recon, outlets] = await Promise.all([
@@ -52,12 +54,14 @@ export default async function GroupPage() {
 
   return (
     <div className="flex flex-col gap-5 sm:gap-6">
+      {/* Section: Group overview headline */}
       <div>
         <p className="text-[14px] font-medium text-ink-2">Group overview · Head office</p>
         <h1 className="mt-1 text-[26px] leading-tight font-bold sm:text-[28px]" data-testid="group-headline">{m.headline}</h1>
         <p className="mt-1.5 max-w-[60rem] text-[15px] text-ink-2">{m.subline}</p>
       </div>
 
+      {/* Section: Group summary tiles */}
       <section aria-label="Summary" className="grid grid-cols-1 divide-y divide-line rounded-[12px] border border-line bg-white shadow-panel sm:grid-cols-3 sm:divide-x sm:divide-y-0">
         {m.tiles.map((t) => (
           <div key={t.label} className="flex flex-col gap-1 px-[18px] py-4 sm:px-[22px] sm:py-5">
@@ -68,6 +72,7 @@ export default async function GroupPage() {
         ))}
       </section>
 
+      {/* Section: Franchisees | each franchisee's week, share of the group and View button */}
       <Panel title="Franchisees" tech="Merchants in the group" caption={m.best ?? undefined}>
         <ul className="-mx-4 m-0 -mb-4 list-none p-0 sm:-mx-5 sm:-mb-5" data-testid="franchisee-list">
           {m.rows.map((row) => (

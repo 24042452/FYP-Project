@@ -1,3 +1,4 @@
+// Feature: Money to my bank | the Money to my bank page (NETS payouts / settlements)
 import Link from 'next/link'
 import { requirePage } from '@/lib/data/merchant'
 import { getSettlementTotals, listSettlements } from '@/lib/data/settlements'
@@ -22,6 +23,7 @@ export default async function SettlementsPage({ searchParams }) {
   const status = parseSettlementStatus(Array.isArray(sp?.status) ? sp.status[0] : sp?.status)
   const { from, to } = monthBounds(month)
 
+  // Section: Load the month's payouts | and the totals for the summary tiles
   const [rows, totals] = await Promise.all([
     listSettlements(merchant.id, { from, to, status, today }),
     getSettlementTotals(merchant.id, { from, to, today }),
@@ -30,12 +32,14 @@ export default async function SettlementsPage({ searchParams }) {
 
   return (
     <div className="flex flex-col gap-5 sm:gap-6">
+      {/* Section: Money to my bank heading */}
       <div>
         <h1 className="text-[28px] leading-tight font-bold">Money to my bank</h1>
         <p className="mt-1 text-[14px] text-ink-3">Settlements · when your money reaches your bank</p>
       </div>
       <MerchantWideNote />
 
+      {/* Section: Summary tiles */}
       <section aria-label="Summary" className="grid grid-cols-1 divide-y divide-line rounded-[12px] border border-line bg-white shadow-panel sm:grid-cols-3 sm:divide-x sm:divide-y-0">
         {m.tiles.map((t) => (
           <StatTile key={t.label} {...t} />
@@ -44,6 +48,7 @@ export default async function SettlementsPage({ searchParams }) {
 
       <section className="min-w-0 overflow-hidden rounded-[12px] border border-line bg-white shadow-panel">
         <div className="flex flex-col gap-3 border-b border-line p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+          {/* Section: Earlier / Later month */}
           <nav aria-label="Month" className="flex items-center justify-between gap-2 sm:justify-start">
             <Link href={m.prevHref} className={navLink} aria-label="Earlier month">
               ‹ Earlier
@@ -59,6 +64,7 @@ export default async function SettlementsPage({ searchParams }) {
               </span>
             )}
           </nav>
+          {/* Section: Status filter */}
           <nav aria-label="Status" className="inline-flex max-w-full flex-wrap rounded-lg border border-line-strong bg-white p-0.5">
             {m.filters.map((f) => (
               <Link
@@ -75,6 +81,7 @@ export default async function SettlementsPage({ searchParams }) {
           </nav>
         </div>
 
+        {/* Section: Payouts by sales day | Sales from each day, one row per payment type with its status */}
         <div className="p-4 sm:p-5">
           {m.isEmpty ? (
             <EmptyState>{m.emptyText}</EmptyState>

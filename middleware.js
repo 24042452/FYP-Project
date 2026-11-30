@@ -1,3 +1,4 @@
+// Feature: Login | sends anyone without a session cookie to the login page
 import { NextResponse } from 'next/server'
 
 // Edge runtime: no database, no bcrypt. This only checks that a session cookie EXISTS.

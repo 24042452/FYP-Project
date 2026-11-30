@@ -1,3 +1,4 @@
+// Feature: Promotions | row of filter chips (by payment type or goal)
 'use client'
 
 /**

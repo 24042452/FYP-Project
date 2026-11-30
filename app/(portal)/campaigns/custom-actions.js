@@ -1,3 +1,4 @@
+// Feature: Promotions | server actions for promotions the merchant builds themself (Your own)
 'use server'
 
 import { revalidatePath } from 'next/cache'
@@ -16,6 +17,7 @@ const VIEW_ONLY = 'Only the owner or an outlet manager can do this.'
 const NOT_FOUND = "We couldn't find that promotion."
 const NOT_YOURS = 'Only the owner can change a promotion that runs at more than one outlet.'
 
+// Section: Who may act | only the owner or an outlet manager can build, pause or test their own promotions
 async function actor() {
   const merchant = await requirePage('/campaigns')
   if (!canTakeUp(merchant)) return null
@@ -33,6 +35,7 @@ export async function createCustomPromotionAction(_prev, formData) {
   const who = await actor()
   if (!who) return { ok: false, message: VIEW_ONLY }
   const { merchant, userId } = who
+  // Section: Create a promotion form check | title, code, discount, minimum spend, days and times
   const checked = validateCustomPromotion({
     title: formData.get('title'),
     code: formData.get('code'),
@@ -48,6 +51,7 @@ export async function createCustomPromotionAction(_prev, formData) {
   // An outlet manager's promotion is always at their own outlet.
   const picked = String(formData.get('outletId') ?? 'all')
   const outletId = merchant.outletId ?? (picked === 'all' ? null : picked)
+  // Section: Save the promotion | started or saved as a draft; the code must not already be in use
   const res = await createCustomPromotion(merchant.id, { ...checked.value, outletId }, { userId })
   if (!res.ok) return { ok: false, message: res.reason === 'code_taken' ? 'That promotion code is already in use.' : 'Pick one of your outlets.' }
   revalidatePath('/campaigns')
@@ -68,6 +72,7 @@ export async function toggleCustomPromotionAction(_prev, formData) {
   const promo = await getCustomPromotion(merchant.id, id)
   if (!promo) return { ok: false, message: NOT_FOUND }
   if (!canChangeCustom(merchant, promo)) return { ok: false, message: NOT_YOURS }
+  // Section: Pause or switch on
   const res = await toggleCustomPromotion(merchant.id, id)
   if (!res.ok) return { ok: false, message: NOT_FOUND }
   revalidatePath('/campaigns')
@@ -85,6 +90,7 @@ export async function simulateRedemptionAction(_prev, formData) {
   if (!who) return { ok: false, message: VIEW_ONLY }
   const { merchant } = who
   const id = String(formData.get('id') ?? '')
+  // Section: Simulate redemption form check | basket total, checkout day and time
   const basketCents = moneyInputToCents(formData.get('basket'))
   const dayOfWeek = Number(formData.get('day'))
   const time = String(formData.get('time') ?? '')
@@ -95,6 +101,7 @@ export async function simulateRedemptionAction(_prev, formData) {
   const promo = await getCustomPromotion(merchant.id, id)
   if (!promo) return { ok: false, message: NOT_FOUND }
   if (!canChangeCustom(merchant, promo)) return { ok: false, message: NOT_YOURS }
+  // Section: Record the demo redemption | works out the discount and what the customer pays
   const res = await recordCustomRedemption(merchant.id, id, { basketCents, dayOfWeek, time })
   if (!res.ok) return { ok: false, message: res.message ?? NOT_FOUND }
   revalidatePath('/campaigns')

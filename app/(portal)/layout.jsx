@@ -1,3 +1,4 @@
+// Feature: Portal layout | wraps every logged-in page: checks the session, draws sidebar and top bar
 import { getCurrentMerchant } from '@/lib/data/merchant'
 import { getSelectedOutlet } from '@/lib/outlets/server'
 import { countUnread, listNotifications } from '@/lib/data/notifications'

@@ -1,3 +1,4 @@
+// Feature: Shared | white panel with a heading, used on many pages
 /**
  * White panel with a heading row, as in design/home.html.
  * @param {{title: string, tech?: string, caption?: string, action?: React.ReactNode, children: React.ReactNode, className?: string}} props

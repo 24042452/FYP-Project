@@ -1,3 +1,4 @@
+// Feature: Refunds & disputes | form to decline a dispute with a reason and proof files
 'use client'
 
 import { startTransition, useActionState, useEffect, useId, useRef, useState } from 'react'
@@ -38,16 +39,19 @@ export function DeclineForm({ disputeId, reasons, headingRef, onCancel, onDone }
   const id = useId()
   const busy = sending || preparing
 
+  // Section: Show result
   // A successful answer closes the form; the case then shows "Waiting for NETS".
   useEffect(() => {
     if (state?.ok) onDone(state.message)
   }, [state, onDone])
 
+  // Section: Error messages | from the check in the browser or from the server
   const serverErrors = state && !state.ok ? (state.errors ?? {}) : {}
   const errors = localErrors ?? serverErrors
   const formMessage = !localErrors && state && !state.ok ? (state.message ?? null) : null
   const ids = { reason: `${id}-reason-err`, evidence: `${id}-evidence-err`, note: `${id}-note-err`, files: `${id}-files-err`, help: `${id}-files-help` }
 
+  // Section: Add a file | photos are made smaller first; at most 3 files
   /** @param {React.ChangeEvent<HTMLInputElement>} e */
   async function addFiles(e) {
     const picked = Array.from(e.target.files ?? [])
@@ -67,6 +71,7 @@ export function DeclineForm({ disputeId, reasons, headingRef, onCancel, onDone }
     }
   }
 
+  // Section: Send my answer | check the reason, proof and files here, then send
   /** @param {React.FormEvent<HTMLFormElement>} e */
   async function submit(e) {
     e.preventDefault()
@@ -97,10 +102,12 @@ export function DeclineForm({ disputeId, reasons, headingRef, onCancel, onDone }
   return (
     <form onSubmit={submit} noValidate className="mt-[18px] flex flex-col gap-[18px] border-t border-line pt-[18px]" aria-labelledby={`${id}-h`}>
       <input type="hidden" name="disputeId" value={disputeId} />
+      {/* Section: Tell NETS why the payment was right */}
       <h3 id={`${id}-h`} ref={headingRef} tabIndex={-1} className="text-[18px] font-[650] outline-none">
         Tell NETS why the payment was right
       </h3>
 
+      {/* Section: Why do you disagree? */}
       <fieldset
         className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0"
         aria-describedby={errors.declineReason ? ids.reason : undefined}
@@ -125,6 +132,7 @@ export function DeclineForm({ disputeId, reasons, headingRef, onCancel, onDone }
         {errors.declineReason ? <p id={ids.reason} className={errorText}>{errors.declineReason}</p> : null}
       </fieldset>
 
+      {/* Section: What proof do you have? */}
       <fieldset
         className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0"
         aria-describedby={errors.evidence ? ids.evidence : undefined}
@@ -150,6 +158,7 @@ export function DeclineForm({ disputeId, reasons, headingRef, onCancel, onDone }
         {errors.evidence ? <p id={ids.evidence} className={errorText}>{errors.evidence}</p> : null}
       </fieldset>
 
+      {/* Section: Anything else NETS should know? */}
       <div className="flex flex-col gap-2">
         <label htmlFor={`${id}-note`} className="text-[15px] font-semibold">
           Anything else NETS should know?
@@ -172,6 +181,7 @@ export function DeclineForm({ disputeId, reasons, headingRef, onCancel, onDone }
         </div>
       </div>
 
+      {/* Section: Add photos or PDFs */}
       <div className="flex flex-col gap-2">
         <span id={`${id}-files-lab`} className="text-[15px] font-semibold">Add photos or PDFs</span>
         <p id={ids.help} className="m-0 -mt-1 text-[14px] text-ink-2">
@@ -224,12 +234,14 @@ export function DeclineForm({ disputeId, reasons, headingRef, onCancel, onDone }
         {fileError ? <p id={ids.files} className={errorText}>{fileError}</p> : null}
       </div>
 
+      {/* Section: Error message */}
       {formMessage ? (
         <p role="alert" className="m-0 rounded-lg bg-bad-bg px-3.5 py-2.5 text-[15px] font-medium text-bad">
           {formMessage}
         </p>
       ) : null}
 
+      {/* Section: Send my answer to NETS and Cancel */}
       <div className="flex flex-wrap gap-2.5">
         <button type="submit" disabled={busy} className={declineBtn}>
           <Send className="size-4" aria-hidden="true" />

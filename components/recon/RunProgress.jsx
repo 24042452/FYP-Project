@@ -1,3 +1,4 @@
+// Feature: Check-up | progress bar while the check-up runs
 'use client'
 
 import { useActionState, useEffect, useRef, useState } from 'react'
@@ -9,6 +10,7 @@ import { CHECKUP_STEPS, canFinish, describeDuration, estimateFromStored, progres
 const DURATION_KEY = 'checkupDurationMs'
 const DONE_SHOW_MS = 600
 
+// Section: Remember how long the check-up took | used for the next estimate and "Checked in"
 /** Where a finished run's duration is kept for the results card (this tab only). @param {string} runId */
 const runKey = (runId) => `checkup:${runId}`
 
@@ -39,6 +41,7 @@ function rememberRun(runId, durationMs) {
   }
 }
 
+// Section: Run check-up | button plus the progress panel
 /**
  * The "Run check-up" form with its progress panel. The check-up is one request, so the bar is an estimate:
  * it eases towards 90% (using the last run's real time, 6 seconds the first time) and fills to 100% only
@@ -57,6 +60,7 @@ export function RunCheckup({ month, label }) {
   const phaseRef = useRef(phase)
   phaseRef.current = phase
 
+  // Section: Progress timing | start, answer back, move the bar, show Done
   // Start when the form is sent.
   useEffect(() => {
     if (pending && phaseRef.current !== 'running') {
@@ -125,12 +129,14 @@ export function RunCheckup({ month, label }) {
         {busy ? 'Checking…' : label}
       </button>
 
+      {/* Section: Check-up error message */}
       {message ? (
         <p role="alert" className="w-full rounded-lg bg-bad-bg px-4 py-3 text-[15px] font-medium text-bad">
           {message}
         </p>
       ) : null}
 
+      {/* Section: Check-up progress panel (step, percent, time left) */}
       {phase !== 'idle' ? (
         <div className="w-full rounded-[12px] border border-line bg-white p-4 shadow-panel" data-testid="checkup-progress">
           <div className="flex items-baseline justify-between gap-3">
@@ -154,6 +160,7 @@ export function RunCheckup({ month, label }) {
             />
           </div>
           <p className="mt-2 text-[14px] text-ink-2">{timeText}</p>
+          {/* Section: Check-up steps list */}
           <ol className="m-0 mt-3 flex list-none flex-col gap-1.5 p-0">
             {CHECKUP_STEPS.map((step, i) => {
               const finished = i < current
@@ -187,6 +194,7 @@ export function RunCheckup({ month, label }) {
   )
 }
 
+// Section: Checked in N seconds | shown on the results card
 /**
  * "Checked in 3 seconds" on the results card, only for a run that was started in this tab (its time is kept
  * in sessionStorage under the run's id). Any other run, reload in another browser, or old run shows nothing.

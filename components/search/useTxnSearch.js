@@ -1,3 +1,4 @@
+// Feature: Search | fetches payment suggestions from /api/v1/transactions as you type
 'use client'
 
 import { useEffect, useState } from 'react'
@@ -23,6 +24,7 @@ export function useTxnSearch(text, outletId) {
   const active = shouldSearch(q)
   const key = `${outletId ?? ''}|${q}`
 
+  // Section: Fetch suggestions | waits 250 ms, then asks /api/v1/transactions
   useEffect(() => {
     if (!active) return
     const ctrl = new AbortController()
@@ -52,6 +54,7 @@ export function useTxnSearch(text, outletId) {
     }
   }, [q, active, outletId, key, router])
 
+  // Section: Pick what to show | idle, loading or the latest answer
   if (!active) return { state: 'idle', rows: [] }
   // Results of an older query are not shown for the new one.
   if (result.key !== key) return { state: 'loading', rows: [] }

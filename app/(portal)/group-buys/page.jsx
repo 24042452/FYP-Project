@@ -1,3 +1,4 @@
+// Feature: Group Buys | the Group Buys page where a merchant creates group deals
 import { requirePage } from '@/lib/data/merchant'
 import { listGroupBuys } from '@/lib/data/groupBuys'
 import { canTakeUp } from '@/lib/promotions/rules'

@@ -1,8 +1,10 @@
+// Feature: Promotions | results of finished promotions
 import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react'
 import { EmptyState } from '@/components/dashboard/Panel'
 
 /** @typedef {ReturnType<typeof import('@/lib/promotions/view').buildPromotionsPage>['results'][number]} ResultRow */
 
+// Section: Change colours | green up arrow, grey About the same, red down arrow
 const TONE = {
   ok: { cls: 'text-ok', Icon: ArrowUpRight },
   bad: { cls: 'text-bad', Icon: ArrowDownRight },
@@ -33,12 +35,14 @@ export function ResultsTable({ rows }) {
           Results <span className="ml-1 text-[13px] font-normal text-ink-3">Finished promotions</span>
         </h2>
       </div>
+      {/* Section: Results | empty message until a promotion ends */}
       {rows.length === 0 ? (
         <div className="p-4 sm:p-5">
           <EmptyState>Results show here when a promotion ends.</EmptyState>
         </div>
       ) : (
         <>
+          {/* Section: Results table (desktop) */}
           <div className="mt-2 hidden overflow-x-auto sm:block">
             <table className="w-full border-collapse text-[15px]">
               <thead>
@@ -67,6 +71,7 @@ export function ResultsTable({ rows }) {
               </tbody>
             </table>
           </div>
+          {/* Section: Results list (phones) */}
           <ul className="m-0 mt-2 list-none p-0 sm:hidden" aria-label="Results">
             {rows.map((r) => (
               <li key={r.id} className="flex flex-col gap-1 border-t border-line px-4 py-3">
@@ -84,6 +89,7 @@ export function ResultsTable({ rows }) {
           </ul>
         </>
       )}
+      {/* Section: Estimate note */}
       <p className="border-t border-line px-4 py-3 text-[13px] text-ink-3 sm:px-5">
         Estimate: promotion days compared with the same days in the 4 weeks before. Other things can change sales too.
       </p>

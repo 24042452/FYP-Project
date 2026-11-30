@@ -1,3 +1,4 @@
+// Feature: Group overview | button to open one franchisee's portal from the overview
 'use client'
 
 import { useState, useTransition } from 'react'

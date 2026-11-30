@@ -1,3 +1,4 @@
+// Feature: Access & roles | head office's Franchisee menu in the sidebar
 'use client'
 
 import { useState, useTransition } from 'react'
@@ -23,6 +24,7 @@ export function FranchiseePicker({ group, currentId, idSuffix = '', onNavigate }
 
   return (
     <div className="flex flex-col gap-1 px-1">
+      {/* Section: Franchisee label | with Switching… while it works */}
       <div className="flex items-center justify-between px-1">
         <label htmlFor={id} className="text-[13px] text-ink-3">{group.name} · Franchisee</label>
         {pending ? (
@@ -32,6 +34,7 @@ export function FranchiseePicker({ group, currentId, idSuffix = '', onNavigate }
           </span>
         ) : null}
       </div>
+      {/* Section: Franchisee menu | Whole group (overview) or one franchisee, view only */}
       <select
         id={id}
         value={value}
@@ -64,6 +67,7 @@ export function FranchiseePicker({ group, currentId, idSuffix = '', onNavigate }
           <option key={f.id} value={f.id}>{f.tradingName}</option>
         ))}
       </select>
+      {/* Section: Couldn't switch franchisee */}
       {failed ? (
         <p role="alert" className="px-1 text-[13px] font-medium text-bad">
           Couldn’t switch franchisee. Please try again.

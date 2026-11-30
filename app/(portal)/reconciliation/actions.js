@@ -1,3 +1,4 @@
+// Feature: Check-up | server actions to run the check-up and mark a problem sorted
 'use server'
 
 import { revalidatePath } from 'next/cache'
@@ -23,12 +24,14 @@ const VIEW_ONLY = 'Head office can view check-ups but not run them. The franchis
  */
 export async function runReconciliation(_prev, formData) {
   const merchant = await requirePage('/reconciliation')
+  // Section: Run check-up checks | head office is view only; the month must be one in the list
   if (merchant.readOnly) return { ok: false, message: VIEW_ONLY }
   const month = String(formData.get('month'))
   const today = sgtDate(new Date().toISOString())
   if (!MONTH_RE.test(month) || month < FIRST_MONTH || month > today.slice(0, 7)) {
     return { ok: false, message: 'That month is not available. Please pick a month from the list.' }
   }
+  // Section: Run and save the check-up | payments, deposits and bill compared, timed for the progress bar
   const started = Date.now()
   const runId = await runAndSaveReconciliation(merchant.id, month, today)
   const durationMs = Date.now() - started
@@ -42,6 +45,7 @@ export async function runReconciliation(_prev, formData) {
  */
 export async function markAsSorted(formData) {
   const merchant = await requirePage('/reconciliation')
+  // Section: Mark as sorted | saves the optional note (up to 500 characters); head office cannot change it
   const id = String(formData.get('exceptionId') ?? '')
   const rawNote = String(formData.get('note') ?? '').trim()
   const month = String(formData.get('month') ?? '')

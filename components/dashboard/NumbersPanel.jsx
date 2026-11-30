@@ -1,3 +1,4 @@
+// Feature: Home | This week in numbers: % changes and what drove them
 'use client'
 
 import { useEffect, useState } from 'react'
@@ -21,6 +22,7 @@ const WORD = { up: 'up', down: 'down', flat: 'no change,' }
 export function NumbersPanel({ model }) {
   const reduced = useReducedMotion()
   const [grown, setGrown] = useState(false)
+  // Section: Bars grow in | drawn at once with reduced motion
   useEffect(() => {
     const id = requestAnimationFrame(() => setGrown(true))
     return () => cancelAnimationFrame(id)
@@ -29,12 +31,14 @@ export function NumbersPanel({ model }) {
 
   return (
     <section aria-labelledby="numbers-title" data-testid="numbers-panel" className="min-w-0 rounded-[12px] border border-line bg-white shadow-panel">
+      {/* Section: This week in numbers title | and what it is compared with */}
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 px-4 pt-4 sm:px-5 sm:pt-[18px]">
         <h2 id="numbers-title" className="text-[17px] font-semibold">{model.title}</h2>
         <span className="text-[13px] text-ink-3">{model.compared}</span>
       </div>
 
       <div className="mt-3 grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        {/* Section: Four key numbers | each with its % change and last time's figure */}
         <dl className="m-0 grid grid-cols-2">
           {model.tiles.map((t, i) => (
             <div
@@ -63,6 +67,7 @@ export function NumbersPanel({ model }) {
           ))}
         </dl>
 
+        {/* Section: What drove the change | change in sales by payment type */}
         <div className="border-t border-line px-4 py-4 sm:px-5 lg:border-t-0 lg:border-l">
           <p className="m-0 text-[15px] leading-snug" data-testid="numbers-summary">{model.summary}</p>
           {model.drivers.length > 0 ? (

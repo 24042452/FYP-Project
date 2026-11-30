@@ -1,3 +1,4 @@
+// Feature: Portal layout | icons for the sidebar menu
 import {
   House, Receipt, TrendingUp, Landmark, CircleCheck, FileText, ChartColumn, Undo2, Tag,
   Megaphone, Banknote, Smartphone, Inbox, Building2, Plug, MessageCircle, Network, Users,

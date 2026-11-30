@@ -1,9 +1,11 @@
+// Feature: Home | Business health tag and the How we worked this out panel
 'use client'
 
 import { Fragment, useEffect, useId, useRef, useState } from 'react'
 import { Pill } from './Pill'
 import { useReducedMotion } from './use-reduced-motion'
 
+// Section: Colours | for the Business health tag and the result box
 const TONES = {
   ok: 'bg-ok-bg text-ok',
   bad: 'bg-bad-bg text-bad',
@@ -41,6 +43,7 @@ export function HealthTag({ tags }) {
   const card = useRef(/** @type {HTMLDivElement | null} */ (null))
   const id = useId()
 
+  // Section: Open and close animation | slides open, fades on close; instant with reduced motion
   // Open: mount first, then expand on the next frame. Close: collapse, then unmount after the fade.
   useEffect(() => {
     if (open) {
@@ -65,6 +68,7 @@ export function HealthTag({ tags }) {
     if (shown) card.current?.focus()
   }, [shown])
 
+  // Section: Closing the panel | Escape, a click outside, or Close
   useEffect(() => {
     if (!open) return
     /** @param {KeyboardEvent} e */
@@ -97,6 +101,7 @@ export function HealthTag({ tags }) {
 
   return (
     <>
+      {/* Section: Tags row | the Business health tag button and the other tags */}
       <div className="flex flex-wrap items-center gap-2">
         {tags.map((t) =>
           t.health ? (
@@ -124,6 +129,7 @@ export function HealthTag({ tags }) {
         )}
       </div>
 
+      {/* Section: How we worked this out | the score as a sum */}
       {mounted && health && healthTag ? (
         <div className="health-wrap" data-open={shown}>
           <div className="min-h-0 overflow-hidden">
@@ -149,6 +155,7 @@ export function HealthTag({ tags }) {
                 </button>
               </div>
 
+              {/* Section: Starting score, each factor, Business health */}
               <ol className="mt-2 flex flex-col divide-y divide-line sm:mt-3 sm:grid sm:grid-cols-3 sm:gap-3 sm:divide-y-0 xl:grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr_auto_1fr] xl:items-stretch">
                 <Box testId="health-box" className="sm:bg-page">
                   <span className="sr-only">Starting score: 75</span>
@@ -188,6 +195,7 @@ export function HealthTag({ tags }) {
   )
 }
 
+// Section: Sum boxes | the plus/minus signs and the boxes of the sum
 /** Operator between boxes: only on wide screens, where the five boxes sit in one row. */
 function Op({ children }) {
   return (
