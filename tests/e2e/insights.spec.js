@@ -13,7 +13,7 @@ test('TC-INS-01: Sales patterns shows findings and the charts, and the range can
   const grid = page.getByTestId('heat-grid')
   for (const d of ['Mon', 'Sun']) await expect(grid.getByRole('rowheader', { name: d })).toBeVisible()
   await grid.getByRole('button').first().click()
-  await expect(grid.getByText(/^Mon .+: (\$[\d,]+ on average|no sales)$/)).toBeVisible()
+  await expect(grid.getByText(/^Mon \d+ \w+, .+: (\$[\d,]+|no sales|not yet)$/)).toBeVisible()
   await expect(page.getByText(/Dashed bar: estimate for/)).toBeVisible()
   // One stall: no outlet comparison.
   await expect(page.getByRole('heading', { name: /Sales by outlet/ })).toHaveCount(0)
@@ -196,4 +196,33 @@ test("TC-INS-10: a download ignores an outlet cookie that belongs to another bus
   expect(about).toContain('Tan & Sons')
   expect(about).toContain('All outlets')
   expect(about).not.toMatch(/Kopi|KC East/)
+})
+
+test('TC-INS-11: Sales by hour shows a real week, live, with a dollar legend, a week picker and a compare mode', async ({ page }) => {
+  await loginWithForm(page, 'retail@demo.local')
+  await page.goto('/insights?tab=patterns')
+  const panel = page.getByTestId('week-heat')
+  await expect(panel.getByRole('heading', { name: /^Sales by hour/ })).toBeVisible()
+  await expect(panel.getByText(/^This week \(so far\), /)).toBeVisible()
+  const legend = panel.getByTestId('heat-legend')
+  await expect(legend).toContainText('No sales')
+  await expect(legend).toContainText(/\$1–\$\d+/)
+  await expect(legend).toContainText('Not yet')
+  await expect(legend).toContainText('an hour')
+
+  await panel.getByRole('link', { name: 'Last week' }).click()
+  await page.waitForURL(/week=\d{4}-\d{2}-\d{2}/)
+  await expect(page.getByTestId('week-heat').getByText(/^Last week, /)).toBeVisible()
+
+  await page.getByTestId('week-heat').getByRole('link', { name: /Compare with the week before/ }).click()
+  await page.waitForURL(/compare=1/)
+  const box = page.getByTestId('week-heat')
+  await expect(box.getByTestId('heat-compare')).toContainText(/the week before \((▲|▼|No change|New)/)
+  if ((page.viewportSize()?.width ?? 1280) >= 1024) {
+    await expect(box.getByTestId('heat-grid')).toHaveCount(2)
+  } else {
+    await expect(box.getByTestId('heat-grid')).toHaveCount(1)
+    await box.getByRole('button', { name: 'Week before' }).click()
+    await expect(box.getByText(/^Week before, /)).toBeVisible()
+  }
 })

@@ -3,19 +3,20 @@
 import { useRef, useState } from 'react'
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
-/** Lightest to darkest blue: no sales, then four levels. */
-export const LEVELS = ['#F1F4F8', '#DCE6F7', '#A8C3F0', '#4F7FD6', '#0B4DB8']
+/** No sales (white, outlined), then four blues from light to dark (see the legend in WeekHeat). */
+export const LEVELS = ['#FFFFFF', '#DCE6F7', '#A8C3F0', '#4F7FD6', '#0B4DB8']
+/** Squares that have not happened yet: light grey with thin diagonal lines. */
+export const NOT_YET = 'repeating-linear-gradient(135deg, #FFFFFF 0 3px, #E2E7EE 3px 5px)'
 /** '9a', '12p' */
 const tick = (h) => `${h % 12 === 0 ? 12 : h % 12}${h < 12 ? 'a' : 'p'}`
 
 /**
- * When the business is busy: weekdays down the side, open hours along the top, darker = more sales on average.
- * Hover, focus or tap a square to read its figure underneath. For the keyboard the grid is one stop: arrow keys
- * move between squares (Home / End jump along the row). On phones the grid scrolls sideways inside its panel;
- * the page itself never does.
- * @param {{hours: number[], cells: {dow: number, hour: number, level: number, tip: string}[]}} props
+ * One week of sales by hour: weekdays down the side, hours along the top. Hover, focus or tap a square to read its
+ * figure underneath. For the keyboard the grid is one stop: arrow keys move between squares (Home / End along the
+ * row). On phones it scrolls sideways inside its panel; the page itself never does.
+ * @param {{hours: number[], cells: {dow: number, hour: number, level: number, notYet: boolean, tip: string}[], caption: string}} props
  */
-export function HeatGrid({ hours, cells }) {
+export function HeatGrid({ hours, cells, caption }) {
   const [picked, setPicked] = useState(/** @type {string | null} */ (null))
   const [at, setAt] = useState({ row: 0, col: 0 })
   const refs = useRef(/** @type {Record<string, HTMLButtonElement | null>} */ ({}))
@@ -47,7 +48,7 @@ export function HeatGrid({ hours, cells }) {
     <div data-testid="heat-grid">
       <div className="overflow-x-auto pb-1">
         <table className="w-full border-separate border-spacing-[3px] text-[12px] text-ink-2">
-          <caption className="sr-only">Average sales by weekday and hour. Use the arrow keys to move between hours and days.</caption>
+          <caption className="sr-only">{caption}. Use the arrow keys to move between hours and days.</caption>
           <thead>
             <tr>
               <th scope="col" className="w-9" />
@@ -83,8 +84,8 @@ export function HeatGrid({ hours, cells }) {
                         }}
                         onClick={() => setPicked(c?.tip ?? null)}
                         onKeyDown={(e) => onKey(e, dow, col)}
-                        className="block h-7 w-full min-w-7 cursor-pointer rounded-[4px] transition-transform focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-nets-blue motion-safe:hover:scale-110"
-                        style={{ background: LEVELS[c?.level ?? 0] }}
+                        className="block h-7 w-full min-w-7 cursor-pointer rounded-[4px] ring-1 ring-line ring-inset transition-transform focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-nets-blue motion-safe:hover:scale-110"
+                        style={{ background: c?.notYet ? NOT_YET : LEVELS[c?.level ?? 0] }}
                       />
                     </td>
                   )
@@ -94,18 +95,9 @@ export function HeatGrid({ hours, cells }) {
           </tbody>
         </table>
       </div>
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-        <p className="m-0 min-h-5 text-[13px] font-medium text-ink" aria-live="polite">
-          {picked ?? 'Tap or point at a square to see its figure.'}
-        </p>
-        <div className="flex items-center gap-1.5 text-[12px] text-ink-3" aria-hidden="true">
-          Fewer sales
-          {LEVELS.map((c) => (
-            <i key={c} className="inline-block size-3 rounded-[3px]" style={{ background: c }} />
-          ))}
-          More sales
-        </div>
-      </div>
+      <p className="m-0 mt-2 min-h-5 text-[13px] font-medium text-ink" aria-live="polite">
+        {picked ?? 'Tap or point at a square to see its figure.'}
+      </p>
     </div>
   )
 }
