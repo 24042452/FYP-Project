@@ -51,7 +51,7 @@ export function PatternsTab({ model: m, suggestions, weekNav = null }) {
 
       <div className="grid gap-5 lg:grid-cols-2">
         {/* Section: Sales by month */}
-        <Panel title="Sales by month" tech="Revenue trend, last 6 months">
+        <Panel title="Sales by month" tech="Revenue trend, last 12 months">
           <Say say={m.trend.say} />
           <InsightBars bars={trendBars} ariaLabel="Sales by month" testId="chart-months" />
           <p className="m-0 mt-2 text-[13px] text-ink-3">

@@ -17,7 +17,7 @@ import { buildNudges } from '../lib/nudges/build.js'
 import { effectiveInvoiceStatus } from '../lib/invoices/status.js'
 import { loadFaq } from '../lib/assistant/kb.js'
 
-const START = '2026-05-01'
+const START = '2025-12-01'
 const BATCH = 1000
 
 /** 1x1 PNG used as a stand-in for evidence files. */

@@ -25,8 +25,8 @@ const rows = rowsBetween(dates.loadFrom, TODAY)
 const m = buildInsightsModel({ range: '3m', today: TODAY, rows, heat })
 
 describe('insight dates', () => {
-  it('uses whole weeks ending yesterday, and loads back to the start of the 6-month trend', () => {
-    expect(dates).toEqual({ from: '2026-08-24', to: '2026-11-22', trendFrom: '2026-05-01', loadFrom: '2026-05-01' })
+  it('uses whole weeks ending yesterday, and loads back to the start of the 12-month trend', () => {
+    expect(dates).toEqual({ from: '2026-08-24', to: '2026-11-22', trendFrom: '2025-11-01', loadFrom: '2025-11-01' })
     expect(insightDates('4w', TODAY).from).toBe('2026-10-26')
     expect(parseRange('6m')).toBe('6m')
     expect(parseRange('everything')).toBe('3m')
@@ -63,8 +63,8 @@ describe('buildInsightsModel', () => {
     expect(m.hours.say).toBe('Busiest from 11 am to 2 pm and 5 pm to 8 pm.')
   })
 
-  it('shows 6 full months plus this month so far, comparing the last two full months', () => {
-    expect(m.trend.bars.map((b) => b.label)).toEqual(['May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'])
+  it('shows 12 full months plus this month so far, comparing the last two full months', () => {
+    expect(m.trend.bars.map((b) => b.label)).toEqual(['Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'])
     expect(m.trend.bars.at(-1)).toMatchObject({ partial: true, highlight: false })
     expect(m.trend.bars.find((b) => b.highlight)?.label).toBe('Oct')
     expect(m.trend.say).toMatch(/^October: \$\d{1,2},\d{3}\.\d{2}, (up|down) \d+\.\d% on September\.$/)

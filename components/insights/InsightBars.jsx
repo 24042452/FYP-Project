@@ -26,7 +26,7 @@ export function InsightBars({ bars, ariaLabel, height = 200, testId }) {
     <div data-testid={testId}>
       <div aria-hidden="true" style={{ height }} className="w-full">
         <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 320, height }}>
-          <BarChart data={data} margin={{ top: 22, right: 2, left: 0, bottom: 0 }} barCategoryGap={many ? 2 : '18%'}>
+          <BarChart data={data} margin={{ top: 22, right: 18, left: 0, bottom: 0 }} barCategoryGap={many ? 2 : '18%'}>
             {/* Section: Striped pattern for a part-finished period */}
             <defs>
               <pattern id={patternId} width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
