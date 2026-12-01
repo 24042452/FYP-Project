@@ -8,7 +8,7 @@ import { markExceptionSorted } from '@/lib/data/recon'
 import { runAndSaveReconciliation } from '@/lib/recon/run'
 import { sgtDate } from '@/lib/dates'
 
-const FIRST_MONTH = '2026-05'
+const FIRST_MONTH = '2025-12'
 const MONTH_RE = /^(\d{4})-(0[1-9]|1[0-2])$/
 
 /** HQ owners can look at a franchisee's check-up but not change it. */

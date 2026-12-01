@@ -18,7 +18,7 @@ import { buildGuide } from '@/lib/recon/guide'
 
 export const metadata = { title: 'Check-up · Merchant Portal' }
 
-const FIRST_MONTH = '2026-05'
+const FIRST_MONTH = '2025-12'
 const MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])$/
 const linkBtn =
   'inline-flex min-h-11 items-center justify-center rounded-lg border border-line-strong bg-white px-4 text-[14px] font-semibold text-ink-2 no-underline hover:bg-page'

@@ -18,7 +18,7 @@ Compares a month's payments with the money NETS paid into the bank and with the 
 - **Failed payments are collapsed:** they are not money problems, so they appear as ONE summary row ("45 payments didn't go through") with a link to Sales & payments, not as 45 cards. "N need a look" counts money problems only.
 - "Checked" = settlements + one fee comparison per billed payment type + days with payments but no settlement; the page shows "X of Y matched".
 - The late rule is the shared `isSettlementLate`.
-- Each run is saved; the newest run for a month is shown. Months must be between May 2026 and the current month; default is the last full month.
+- Each run is saved; the newest run for a month is shown. Months must be between December 2025 and the current month; default is the last full month.
 - "Mark as sorted" stores an optional note (500 characters max) and moves the item to "Sorted".
 - Seeded October 2026 has exactly 3 money problems for the demo.
 
